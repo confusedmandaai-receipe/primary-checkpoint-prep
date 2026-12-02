@@ -1,10 +1,92 @@
-import { h, formatDate, addDays, daysBetween, minutesLabel, sum } from '../core/util.js';
+import { h, formatDate, addDays, daysBetween, minutesLabel, sum, isoDate } from '../core/util.js';
 import { overview, readiness } from '../engine/analytics.js';
 import { stageBoundaries, stageForDate, countdown, upcomingEvents, scheduledEvent, examSchedule, lastExamDate } from '../engine/planner.js';
 import { progressBar, ring, subjClass } from '../components/ui.js';
 import { taskList, TASK_ICON } from '../components/tasks.js';
 import { dueQuestions } from '../engine/srs.js';
 import { active } from '../app.js';
+import { allJourneys, continueTopic, subjectJourneySummary, STEPS } from '../engine/journey.js';
+import { badgeById } from '../engine/badges.js';
+import { stepAction } from './journey.js';
+
+const STEP_VERB = { learn: 'Read the lesson', explore: 'Explore the examples', practise: 'Guided practice', challenge: 'Topic challenge', check: 'Check understanding', master: 'Check understanding' };
+
+function card(cls, title, ...body) {
+  return h('section', { class: `hcard ${cls}` }, h('h2', {}, title), ...body);
+}
+
+/** The six home cards: continue, journey, challenge, explore, achievements, checkpoint. */
+function homeCards(ctx, { next, inProgress, rd }) {
+  const { state, content } = ctx;
+  const today = ctx.today();
+  const journeys = allJourneys(state, content);
+  const cards = h('div', { class: 'home-cards' });
+
+  // 1. Continue learning: one click back to exactly where the student was.
+  const topic = continueTopic(state, content, journeys);
+  if (inProgress) {
+    cards.append(card('continue', 'Continue learning',
+      h('p', {}, h('b', {}, inProgress.spec.title), h('br'), h('span', { class: 'small' }, 'You were part-way through this.')),
+      h('button', { class: 'btn', onclick: () => ctx.go('#/quiz') }, 'Carry on')));
+  } else if (topic) {
+    const j = journeys[topic];
+    const t = content.topics[topic];
+    const step = STEPS.find((x) => x.id === j.next);
+    cards.append(card('continue', 'Continue learning',
+      h('p', {}, h('b', {}, t.name), h('br'), h('span', { class: 'small' }, `Next: ${step.label} · ${j.doneCount} of ${STEPS.length} steps done`)),
+      h('button', { class: 'btn', onclick: () => stepAction(ctx, topic, step.id) }, STEP_VERB[step.id])));
+  } else if (next) {
+    cards.append(card('continue', 'Continue learning',
+      h('p', {}, h('b', {}, next.title), h('br'), h('span', { class: 'small' }, 'First activity in today’s plan.')),
+      h('button', { class: 'btn', onclick: () => ctx.startTask(next.id) }, 'Start')));
+  } else {
+    cards.append(card('continue', 'Continue learning',
+      h('p', {}, 'Pick any topic to begin its six steps.'),
+      h('a', { class: 'btn', href: '#/journey' }, 'Choose a topic')));
+  }
+
+  // 2. My learning journey
+  const sums = subjectJourneySummary(content, journeys);
+  cards.append(card('journey', 'My learning journey',
+    h('div', { class: 'mini-bars' }, sums.map((x) => {
+      const s = content.subjectById[x.subject];
+      return h('a', { href: `#/journey?subject=${s.id}`, class: subjClass(s.id) },
+        h('span', { class: 'metric small' }, h('span', {}, `${s.icon} ${s.short}`), h('span', {}, `${x.mastered}/${x.total} mastered`)),
+        h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((x.steps / x.maxSteps) * 100)}%` })));
+    })),
+    h('a', { class: 'small', href: '#/journey' }, 'Open my journey')));
+
+  // 3. Today's challenge — optional, never a streak.
+  const doneToday = state.sessions.some((x) => x.kind === 'mini' && x.finishedAt && isoDate(new Date(x.finishedAt)) === today);
+  cards.append(card('challenge', 'Today’s challenge',
+    h('p', { class: 'small' }, doneToday ? '✓ Done today. Try another if you enjoyed it.' : 'Optional · about 3 minutes. Four questions from topics you have been learning.'),
+    h('button', { class: 'btn secondary', onclick: () => ctx.start('mini') }, doneToday ? 'Another challenge' : 'Try the challenge')));
+
+  // 4. Explore & discover: a different worked-example topic each day.
+  const topicIds = Object.keys(content.lessons);
+  const pick = topicIds[(Number(today.replace(/-/g, '')) % topicIds.length + topicIds.length) % topicIds.length];
+  cards.append(card('explore', 'Explore & discover',
+    h('ul', { class: 'link-list' },
+      pick ? h('li', {}, h('a', { href: `#/learn/${pick}?step=explore` }, `Worked examples: ${content.topics[pick].name}`)) : null,
+      h('li', {}, h('a', { href: '#/practice/command-words' }, 'Command words: what the question wants')),
+      h('li', {}, h('a', { href: '#/practice/writing' }, 'Writing studio')))));
+
+  // 5. My achievements
+  const earned = Object.entries(state.badges).sort((a, b) => b[1].awardedAt - a[1].awardedAt).map(([id]) => badgeById(content, id)).filter(Boolean);
+  cards.append(card('achieve', 'My achievements',
+    earned.length
+      ? h('p', {}, h('span', { class: 'badge-row', 'aria-hidden': 'true' }, earned.slice(0, 4).map((b) => h('span', { title: b.name }, b.icon))), h('br'),
+        h('span', { class: 'small' }, `${earned.length} badge${earned.length === 1 ? '' : 's'} · latest: ${earned[0].name}`))
+      : h('p', { class: 'small' }, 'Badges are earned for understanding, persistence and improvement — never for speed.'),
+    h('a', { class: 'small', href: '#/progress?tab=badges' }, 'See my achievements')));
+
+  // 6. Checkpoint practice — kept separate from learning.
+  const mock = upcomingEvents(state.profile, today, 30).find((e) => e.type === 'mock');
+  cards.append(card('checkpoint', 'Checkpoint practice',
+    h('p', { class: 'small' }, `Readiness: `, h('b', {}, rd.label), mock ? h('span', {}, ` · next mock ${mock.date === today ? 'today' : formatDate(mock.date)}`) : null),
+    h('a', { class: 'btn secondary', href: '#/exams' }, 'Exams and mocks')));
+  return cards;
+}
 
 function journeyStrip(ctx) {
   const { profile } = ctx.state;
@@ -62,6 +144,7 @@ export function renderDashboard(root, ctx) {
         h('button', { class: 'btn ghost small', onclick: () => { active.clear(); ctx.refresh(); } }, 'Discard this attempt'))));
   }
 
+  root.append(homeCards(ctx, { next, inProgress, rd }));
   root.append(journeyStrip(ctx));
 
   const left = h('div', {});

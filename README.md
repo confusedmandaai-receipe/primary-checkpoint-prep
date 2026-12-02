@@ -17,7 +17,11 @@ A personal study coach for Cambridge Primary Checkpoint **Mathematics (0096)**, 
 - **Weekly report.** Shows questions attempted, accuracy, subject and topic results, repeated mistakes and improvement on earlier weeks. Its focus topics are fed into the next week's plan automatically.
 - **Mock centre.** Kept separate from practice and uses its own bank of mock-only questions. It has a timer, a question navigator and flags, then answer review, topic and skill analysis, and a history of past mocks.
 - **Readiness.** Combines topic coverage, mastery, reasoning-question accuracy and timed mock results. It is never quiz accuracy alone, and it cannot reach "Exam-ready" until there is a mock result in every subject.
-- **Subtle gamification.** A learning journey, topic mastery badges (earned for strong results that include reasoning questions), weekly achievements, an optional progress garden and 3-minute challenges. There are no leaderboards, speed rewards or compulsory streaks.
+- **Subtle gamification.** There are no leaderboards, speed rewards, compulsory streaks or pop-ups.
+  - **Learning journey** (`#/journey`). Every topic has six steps: Learn, Explore, Practise, Challenge (about 4 minutes of problem-solving), Check understanding and Master. On the journey page the steps open in order, but they never block the 90-day plan or the Learn and Practise pages.
+  - **Named mastery badges**, such as Fraction Explorer, Grammar Champion and Science Investigator, plus Kept going, Big improvement, Journey complete and Checkpoint Ready. Badges are shown quietly on the results page, never as pop-ups, and never during mocks.
+  - **Hint, then a second try.** In practice activities, a first wrong answer gets an encouraging message and the hint instead of the answer. Mocks, checks and diagnostics are unchanged.
+  - **Home cards** for Continue learning, My learning journey, Today's challenge, Explore & discover, My achievements and Checkpoint practice. There is also an optional progress garden.
 
 ## Run locally
 
@@ -48,7 +52,11 @@ data/lessons/*.json   one lesson per topic
 data/passages.json    original reading passages
 data/writing.json     writing tasks with success criteria
 data/command-words.json
-tests/                node:test suites for content and engine
+data/badges.json      badge names and milestone badges (optional: plain names are used if missing)
+js/engine/journey.js  six-step learning journey (pure; reads older saves too)
+tests/                node:test suites for content, engine and gamification
+tests/fixtures/       realistic saved progress from before the journey update
+tests/e2e/browser.mjs Playwright check of every page with real saved progress
 ```
 
 ### Adding questions
@@ -68,6 +76,16 @@ Add an object to the right `data/questions/<subject>.json`:
 
 Run `npm test` to check your new questions. It fails on a bad topic id, a missing explanation, or an answer the marker would reject.
 
+### Students' saved progress
+
+Updates must never break saved progress. The rules:
+
+- Only ever add fields to the saved state, and keep the storage key `checkpoint-prep:v1`.
+- Never change a badge id.
+- Never change how existing fields are read.
+
+`tests/gamification.test.mjs` loads three realistic saves made by the code from before the journey update. It checks that mastery, readiness, priorities, weekly reports, today's plan and badges come out exactly as before.
+
 ### Backend later
 
 All persistence goes through `Store` and an adapter in `js/core/store.js`. To sync to a server, write a `RemoteAdapter` with the same `load` and `save` methods. The engine modules are pure functions of `(state, content)` and work unchanged.
@@ -75,7 +93,8 @@ All persistence goes through `Store` and an adapter in `js/core/store.js`. To sy
 ## Tests
 
 ```bash
-npm test                  # content, engine and three full student scenarios
+npm test                  # content, engine, gamification and three full student scenarios
+node tests/e2e/browser.mjs  # browser check of every page (needs Playwright + Chromium)
 node tests/simulate.mjs   # writes day-by-day scenario output to tests/sim-output/
 ```
 

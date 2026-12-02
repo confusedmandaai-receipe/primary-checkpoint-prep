@@ -115,6 +115,18 @@ export function renderPassage(p) {
 
 export function percentText(score, total) { return `${pct(score, total)}%`; }
 
+/** A calm, inline note about badges just earned. Takes badge objects. */
+export function newBadgesPanel(badges) {
+  const list = (badges || []).filter(Boolean);
+  if (!list.length) return null;
+  return h('section', { class: 'new-badges', 'aria-label': 'New badges' },
+    h('h3', {}, list.length === 1 ? 'New badge earned' : `${list.length} new badges earned`),
+    h('ul', {}, list.map((b) => h('li', {},
+      h('span', { class: 'b-ico', 'aria-hidden': 'true' }, b.icon),
+      h('div', {}, h('b', {}, b.name), h('div', { class: 'small muted' }, b.desc))))),
+    h('a', { class: 'small', href: '#/progress?tab=badges' }, 'See all my achievements'));
+}
+
 export function backLink(href, text) {
   return h('a', { href, class: 'btn ghost small' }, '‹ ', text);
 }

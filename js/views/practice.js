@@ -3,7 +3,7 @@ import { overview } from '../engine/analytics.js';
 import { dueQuestions } from '../engine/srs.js';
 import { completeTask, findTask } from '../engine/planner.js';
 import { awardBadges } from '../engine/badges.js';
-import { categoryChip, subjClass, backLink } from '../components/ui.js';
+import { categoryChip, subjClass, backLink, newBadgesPanel } from '../components/ui.js';
 import { subjectTabs } from './learn.js';
 
 export function renderPractice(root, ctx, query) {
@@ -129,8 +129,8 @@ export function renderWritingTask(root, ctx, id, query) {
             result.replaceChildren(h('div', { class: 'feedback good' },
               h('h4', {}, `Saved. You met ${ticked.filter(Boolean).length} of ${t.criteria.length} success criteria.`),
               missing.length ? h('div', {}, h('p', { style: 'margin:0' }, 'Next time, focus on:'), h('ul', {}, missing.slice(0, 3).map((m) => h('li', {}, m)))) : h('p', {}, 'Every criterion met — excellent. Try a different text type next.'),
-              h('a', { class: 'btn small', href: '#/' }, 'Back to today')));
-            ctx.celebrate(fresh);
+              h('a', { class: 'btn small', href: '#/' }, 'Back to today')),
+              newBadgesPanel(fresh));
           } }, 'Save and check')),
         result),
       h('aside', {},

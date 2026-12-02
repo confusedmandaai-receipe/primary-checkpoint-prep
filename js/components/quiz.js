@@ -7,8 +7,9 @@ import { mark, answerText } from '../engine/marking.js';
 import { renderVisual, renderPassage, subjectChip } from './ui.js';
 
 const LETTERS = 'ABCDEFGH';
-const PRAISE = ['That’s right.', 'Correct — well reasoned.', 'Yes, exactly.', 'Spot on.', 'Correct.'];
-const ENCOURAGE = ['Not quite — let’s look at why.', 'Close. Here’s how to get there.', 'Good try. Read the explanation, then you’ll have it.', 'Not this time — this is how it works.'];
+const PRAISE = ['Excellent thinking!', 'Correct — well reasoned.', 'Yes, exactly right.', 'Spot on!', 'Correct — nicely done.'];
+const PRAISE_RETRY = ['Great improvement — you got there!', 'Yes! The second look paid off.', 'That’s it — well worked out.'];
+const ENCOURAGE = ['Good attempt! Let’s look at how this one works.', 'Not this time — here’s how to get there.', 'Good try. Read the explanation, then you’ll have it.'];
 
 function highlightCommand(prompt, command) {
   const safe = esc(prompt);
@@ -53,7 +54,7 @@ export function runQuiz(root, opts) {
     const results = qs.map((q, i) => {
       const a = st.answers[i];
       const m = a.ns ? { ok: false } : mark(q, a.resp);
-      return { qid: q.id, resp: a.resp, ok: m.ok, hint: a.hint, ns: a.ns, mis: m.misconception, flag: a.flag };
+      return { qid: q.id, resp: a.resp, ok: m.ok, hint: a.hint, ns: a.ns, mis: m.misconception || a.firstMis || undefined, flag: a.flag };
     });
     opts.onFinish(results, { startedAt: st.startedAt });
   }
@@ -68,15 +69,18 @@ export function runQuiz(root, opts) {
       const box = h('div', { class: 'options', role: multi ? 'group' : 'radiogroup', 'aria-label': 'Answer options' });
       q.options.forEach((opt, i) => {
         const selected = multi ? (a.resp || []).includes(i) : a.resp === i;
+        const triedBefore = !multi && !locked && (a.tried || []).includes(i);
         let cls = 'option';
         if (selected) cls += ' selected';
+        if (triedBefore) cls += ' tried';
         if (locked) {
           const correct = multi ? q.answer.includes(i) : q.answer === i;
           if (correct) cls += ' correct';
           else if (selected) cls += ' wrong';
         }
         box.append(h('button', {
-          type: 'button', class: cls, disabled: locked, role: multi ? 'checkbox' : 'radio', 'aria-checked': selected ? 'true' : 'false',
+          type: 'button', class: cls, disabled: locked || triedBefore, role: multi ? 'checkbox' : 'radio', 'aria-checked': selected ? 'true' : 'false',
+          'aria-label': triedBefore ? `${LETTERS[i]}: ${opt} (already tried)` : null,
           onclick: () => {
             if (multi) {
               const set = new Set(a.resp || []);
@@ -124,14 +128,15 @@ export function runQuiz(root, opts) {
     const good = a.ok;
     const panel = h('div', { class: `feedback ${good ? 'good' : 'bad'}`, role: 'status' });
     const msgs = good ? PRAISE : ENCOURAGE;
-    panel.append(h('h4', {}, msgs[(q.id.length + st.idx) % msgs.length]));
+    const list = good && a.retried ? PRAISE_RETRY : msgs;
+    panel.append(h('h4', {}, list[(q.id.length + st.idx) % list.length]));
     if (!good) {
       panel.append(h('p', {}, h('b', {}, 'Correct answer: '), answerText(q)));
       if (a.mis) panel.append(h('p', {}, h('b', {}, 'Likely slip: '), a.mis));
     }
     if (q.steps) panel.append(h('ol', {}, q.steps.map((s) => h('li', {}, s))));
     panel.append(h('p', { style: 'margin:0' }, q.explanation));
-    if (good && a.hint) panel.append(h('p', { class: 'small muted', style: 'margin:.4rem 0 0' }, 'You used a hint, so this counts as half towards mastery. Try the next one without!'));
+    if (good && a.hint) panel.append(h('p', { class: 'small muted', style: 'margin:.4rem 0 0' }, a.retried ? 'Working it out with a hint counts as half towards mastery. Nothing is taken away — try the next one first time!' : 'You used a hint, so this counts as half towards mastery. Try the next one without!'));
     return panel;
   }
 
@@ -174,7 +179,8 @@ export function runQuiz(root, opts) {
     if (exam && a.ns) card.append(h('p', { class: 'note' }, 'Marked as “not learned yet”. You can still choose an answer.'));
     card.append(inputFor(q, a, locked));
 
-    if (!exam && a.hintShown && q.hint && !a.checked) card.append(h('div', { class: 'hint-box' }, h('b', {}, 'Hint: '), q.hint));
+    if (!exam && a.retried && !a.checked) card.append(retryPanel(q, a));
+    else if (!exam && a.hintShown && q.hint && !a.checked) card.append(h('div', { class: 'hint-box' }, h('b', {}, 'Hint: '), q.hint));
     if (locked) card.append(feedbackPanel(q, a));
 
     const actions = h('div', { class: 'q-actions' });
@@ -193,7 +199,7 @@ export function runQuiz(root, opts) {
       const hintBtn = q.hint && kindInfo?.hints && !a.hintShown
         ? h('button', { type: 'button', class: 'btn ghost small', onclick: () => { a.hintShown = true; a.hint = true; save(); render(); } }, '💡 Show a hint')
         : h('span');
-      checkBtn = h('button', { type: 'button', class: 'btn', onclick: check }, 'Check answer');
+      checkBtn = h('button', { type: 'button', class: 'btn', onclick: check }, a.retried ? 'Check my new answer' : 'Check answer');
       primaryAction = check;
       actions.append(hintBtn, checkBtn);
       updateCheckBtn();
@@ -250,14 +256,37 @@ export function runQuiz(root, opts) {
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  // First wrong answer in a practice activity: a hint and a second try, not
+  // the answer. Exam-mode activities (diagnostic, checks, mocks) never get here.
+  function retryPanel(q, a) {
+    return h('div', { class: 'retry-box', role: 'status' },
+      h('h4', {}, a.hintBefore ? 'Good attempt! Let’s explore another approach.' : 'You’re getting closer. Here’s a hint.'),
+      a.firstMis ? h('p', {}, h('b', {}, 'Check this: '), a.firstMis) : null,
+      q.hint ? h('p', { style: 'margin:0' }, h('b', {}, 'Hint: '), q.hint) : null,
+      h('p', { class: 'small muted', style: 'margin:.5rem 0 0' }, 'Have another go — nothing is lost by trying again.'));
+  }
+
   function check() {
     const q = qs[st.idx];
     const a = st.answers[st.idx];
     if (a.resp == null || a.resp === '') return;
     const m = mark(q, a.resp);
+    if (!m.ok && !a.retried && kindInfo?.hints && q.hint) {
+      a.retried = true;
+      a.hintBefore = !!a.hintShown;
+      a.hint = true;
+      a.hintShown = true;
+      a.firstMis = m.misconception || null;
+      if (q.type === 'mcq') { a.tried = [...(a.tried || []), a.resp]; a.resp = null; }
+      save();
+      render();
+      setTimeout(() => root.querySelector('.retry-box')?.scrollIntoView({ block: 'nearest' }), 0);
+      return;
+    }
     a.checked = true;
     a.ok = m.ok;
-    a.mis = m.misconception || null;
+    // Keep the first try's misconception so repeated slips still show in reports.
+    a.mis = m.misconception || a.firstMis || null;
     save();
     render();
   }
