@@ -29,8 +29,9 @@ function journeyNext(ctx, s) {
     return ctx.start(kind, { topic: s.topic, subject: t.subject });
   };
   return h('section', { class: 'sheet journey-next', style: 'margin-top:1rem' },
-    h('p', { class: 'small muted', style: 'margin:0' }, `${t.name} journey · ${j.doneCount} of ${STEPS.length} steps done`),
+    h('p', { class: 'small muted', style: 'margin:0' }, j.mastered ? `${t.name} journey` : `${t.name} journey · ${j.doneCount} of ${STEPS.length} steps done`),
     h('h3', { style: 'margin:.2rem 0 .6rem' }, j.mastered ? 'Topic mastered — well done!' : `Next step: ${step.label}`),
+    j.mastered && j.doneCount < STEPS.length ? h('p', { class: 'small muted' }, 'The other steps stay open if you would like more practice.') : null,
     h('div', { class: 'btn-row' },
       j.mastered ? null : h('button', { type: 'button', class: 'btn small', onclick: go }, NEXT_LABEL[step.id]),
       h('a', { class: `btn small ${j.mastered ? '' : 'ghost'}`, href: `#/journey/${s.topic}` }, 'See the topic journey')));
