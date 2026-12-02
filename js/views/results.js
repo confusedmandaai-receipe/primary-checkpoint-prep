@@ -5,6 +5,7 @@ import { skillBreakdown } from '../engine/analytics.js';
 import { subjectChip, progressBar, renderVisual, newBadgesPanel } from '../components/ui.js';
 import { badgeById } from '../engine/badges.js';
 import { topicJourney, STEPS, stepForKind } from '../engine/journey.js';
+import { growthMessage } from '../engine/garden.js';
 
 // Exam-technique activities stay free of badges and journey prompts.
 const QUIET_KINDS = new Set(['mock', 'weekly', 'diagnostic']);
@@ -80,6 +81,12 @@ export function renderResult(root, ctx, sessionId) {
     }
     const badges = newBadgesPanel((s.newBadges || []).map((id) => badgeById(content, id)));
     if (badges) root.append(badges);
+    const grew = s.garden && state.profile.garden !== false && content.topics[s.garden.topic]
+      ? growthMessage(s.garden.before, s.garden.after, content.topics[s.garden.topic].name) : null;
+    if (grew) {
+      root.append(h('p', { class: 'garden-note' }, h('span', { 'aria-hidden': 'true' }, grew.icon), ' ', grew.text, ' ',
+        h('a', { href: '#/progress?tab=garden' }, 'See my garden')));
+    }
     if (s.topic && stepForKind(s.kind)) root.append(journeyNext(ctx, s));
   }
 

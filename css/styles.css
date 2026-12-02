@@ -321,9 +321,19 @@ main { max-width: 1120px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem) clamp(
 .stone.strong { border-color: var(--good); background: var(--good-soft); }
 .stone.developing { border-color: #e2b968; background: var(--warn-soft); }
 .stone.attention { border-color: #e2a1a1; background: var(--bad-soft); }
-.garden { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.8rem 0.4rem; background: #fff; border-radius: var(--radius-m); padding: 0.8rem; border: 1px solid var(--line); }
-.plant { text-align: center; font-size: 0.7rem; color: var(--ink-2); line-height: 1.2; }
-.plant svg { width: 64px; height: 72px; display: block; margin: 0 auto; }
+.garden-bed { margin-bottom: 1.2rem; }
+.bed-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 1rem; margin-bottom: 0.4rem; }
+.bed-head h3 { margin: 0; }
+.garden { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.6rem 0.4rem; background: #fff; border-radius: var(--radius-m); padding: 0.8rem; border: 1px solid var(--line); border-top: 4px solid var(--subj, var(--line)); }
+.plant a { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem 0.4rem; border-radius: var(--radius-s); text-decoration: none; color: var(--ink); text-align: center; line-height: 1.2; min-height: 44px; }
+.plant a:hover { background: var(--paper-2); }
+.plant-art svg { width: 64px; height: 80px; display: block; }
+.plant-name { font-size: 0.75rem; font-weight: 700; }
+.plant-state { font-size: 0.7rem; color: var(--ink-2); }
+.plant.bloom .plant-state { color: var(--good); font-weight: 700; }
+.plant.empty .plant-name { color: var(--ink-2); font-weight: 400; }
+.garden-note { margin: 1rem 0 0; padding: 0.7rem 1rem; background: var(--good-soft); border: 1px solid #a8d8bd; border-radius: var(--radius-m); max-width: none; }
+.card-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: auto !important; }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 1rem); transform: translateX(-50%); z-index: 50; background: var(--ink); color: #fff; padding: 0.8rem 1.1rem; border-radius: var(--radius-m); box-shadow: 0 6px 24px rgba(0,0,0,0.2); max-width: min(92vw, 440px); }
 .toast b { color: var(--highlight); }

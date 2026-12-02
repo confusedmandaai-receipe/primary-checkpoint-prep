@@ -1,20 +1,12 @@
 import { h, pct, formatDate, isoDate } from '../core/util.js';
 import { overview, readiness, weekIndex } from '../engine/analytics.js';
-import { growthStage, allBadges } from '../engine/badges.js';
+import { allBadges } from '../engine/badges.js';
+import { renderGarden } from './garden.js';
 import { allJourneys } from '../engine/journey.js';
 import { journeyMap } from './journey.js';
 import { ring, progressBar, subjClass, categoryChip } from '../components/ui.js';
 
 const TABS = [['overview', 'Learning journey'], ['badges', 'Achievements'], ['garden', 'Progress garden']];
-
-function plantSvg(stage, color) {
-  const stem = ['', '<line x1="32" y1="66" x2="32" y2="56" stroke="#3f7d4f" stroke-width="3"/>',
-    '<line x1="32" y1="66" x2="32" y2="44" stroke="#3f7d4f" stroke-width="3"/><ellipse cx="25" cy="50" rx="7" ry="4" fill="#5aa368"/>',
-    '<line x1="32" y1="66" x2="32" y2="30" stroke="#3f7d4f" stroke-width="3"/><ellipse cx="24" cy="48" rx="8" ry="4" fill="#5aa368"/><ellipse cx="40" cy="40" rx="8" ry="4" fill="#5aa368"/>',
-    `<line x1="32" y1="66" x2="32" y2="24" stroke="#3f7d4f" stroke-width="3"/><ellipse cx="24" cy="50" rx="8" ry="4" fill="#5aa368"/><ellipse cx="40" cy="42" rx="8" ry="4" fill="#5aa368"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="${32 + 7 * Math.cos((a * Math.PI) / 180)}" cy="${18 + 7 * Math.sin((a * Math.PI) / 180)}" rx="6" ry="6" fill="${color}" opacity=".85"/>`).join('')}<circle cx="32" cy="18" r="4.5" fill="#ffe26a"/>`][stage];
-  const seed = stage === 0 ? '<ellipse cx="32" cy="64" rx="4" ry="2.5" fill="#8a6b45"/>' : '';
-  return `<svg viewBox="0 0 64 72" aria-hidden="true">${stem}${seed}<rect x="14" y="64" width="36" height="8" rx="2" fill="#b98b5e"/></svg>`;
-}
 
 export function renderProgress(root, ctx, query) {
   const { state, content } = ctx;
@@ -73,13 +65,9 @@ export function renderProgress(root, ctx, query) {
   }
 
   if (tab === 'garden') {
-    root.append(h('p', { class: 'muted' }, 'Each plant is one topic. It grows as your mastery grows. This is optional — you can turn it off in Settings.'));
-    for (const s of content.subjects) {
-      root.append(h('h3', {}, s.name), h('div', { class: 'garden', style: 'margin-bottom:1.2rem' }, s.topics.map((t) => {
-        const m = ov.mastery[t.id];
-        return h('div', { class: 'plant', title: `${t.name}: ${m.score}%` }, h('div', { html: plantSvg(growthStage(m), s.color) }), t.name);
-      })));
-    }
+    if (state.profile.garden === false) {
+      root.append(h('p', { class: 'note' }, 'The progress garden is turned off. ', h('a', { href: '#/settings' }, 'Turn it on in Settings'), ' if you would like it back.'));
+    } else renderGarden(root, ctx);
   }
 }
 
