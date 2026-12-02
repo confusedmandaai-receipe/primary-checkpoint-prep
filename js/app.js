@@ -5,6 +5,7 @@ import { isoDate, h } from './core/util.js';
 import { ensureTodayPlan, regenerateToday, completeTask, findTask, sessionFor, activeSubjects } from './engine/planner.js';
 import { buildSession, recordSession, KINDS } from './engine/sessions.js';
 import { awardBadges } from './engine/badges.js';
+import { touchTopic } from './engine/journey.js';
 import { runQuiz } from './components/quiz.js';
 import { toast } from './components/ui.js';
 
@@ -19,6 +20,7 @@ import { renderProgress } from './views/progress.js';
 import { renderReport } from './views/reports.js';
 import { renderSettings } from './views/settings.js';
 import { renderDiagnostic } from './views/diagnostic.js';
+import { renderJourney, renderTopicJourney } from './views/journey.js';
 
 const ACTIVE_KEY = 'checkpoint-prep:active-session';
 
@@ -74,11 +76,9 @@ const ctx = {
   completeTask(taskId, sessionId) {
     store.update((s) => completeTask(s, taskId, sessionId));
   },
-  celebrate(fresh) {
-    if (!fresh?.length) return;
-    const b = fresh[0];
-    toast(`${b.icon} <b>${b.name}</b><br>${b.desc}${fresh.length > 1 ? `<br>+${fresh.length - 1} more on your Progress page` : ''}`, 6000);
-  },
+  // Kept so nothing that still calls it breaks. New badges are now shown
+  // inline where they were earned (results page, writing page), not as pop-ups.
+  celebrate() {},
 };
 
 function finishSession(spec, results, meta) {
@@ -89,11 +89,13 @@ function finishSession(spec, results, meta) {
     if (spec.taskId) completeTask(s, spec.taskId, session.id);
     if (spec.kind === 'lesson' && spec.topic) s.lessonsDone[spec.topic] = Date.now();
     if (spec.kind === 'diagnostic') regenerateToday(s, content, isoDate());
+    if (spec.topic && KINDS[spec.kind]?.mode === 'feedback') touchTopic(s, spec.topic);
     fresh = awardBadges(s, content);
+    // New badges are shown quietly on the results page (no pop-ups).
+    if (fresh.length) session.newBadges = fresh.map((b) => b.id);
   });
   active.clear();
   ctx.go(`#/result/${session.id}`);
-  setTimeout(() => ctx.celebrate(fresh), 400);
 }
 
 function renderQuiz() {
@@ -129,6 +131,8 @@ const ROUTES = [
   [/^quiz$/, () => renderQuiz()],
   [/^result\/([\w-]+)$/, (m) => renderResult(main, ctx, m[1])],
   [/^progress$/, (m, q) => renderProgress(main, ctx, q)],
+  [/^journey$/, (m, q) => renderJourney(main, ctx, q)],
+  [/^journey\/([\w-]+)$/, (m) => renderTopicJourney(main, ctx, m[1])],
   [/^reports$/, (m, q) => renderReport(main, ctx, q)],
   [/^settings$/, () => renderSettings(main, ctx)],
 ];
@@ -148,7 +152,7 @@ function route() {
   }
   document.querySelectorAll('#nav a').forEach((a) => {
     const r = a.dataset.route;
-    const on = r === '' ? path === '' : path === r || path.startsWith(r + '/');
+    const on = r === '' ? path === '' : path === r || path.startsWith(r + '/') || (r === 'progress' && (path === 'journey' || path.startsWith('journey/')));
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   main.innerHTML = '';

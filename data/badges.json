@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "note": "Display names for topic mastery badges and the extra milestone badges. Badge ids never change, so badges already earned are kept. The rules that award them live in js/engine/badges.js.",
+  "topicBadges": {
+    "m-place": { "icon": "🔢", "name": "Place Value Pro" },
+    "m-calc": { "icon": "🧮", "name": "Calculation Builder" },
+    "m-frac": { "icon": "🧩", "name": "Fraction Explorer" },
+    "m-decpct": { "icon": "💯", "name": "Decimal Detective" },
+    "m-ratio": { "icon": "⚖️", "name": "Ratio Reasoner" },
+    "m-seq": { "icon": "🔁", "name": "Pattern Finder" },
+    "m-geom": { "icon": "📐", "name": "Shape Explorer" },
+    "m-meas": { "icon": "📏", "name": "Measurement Expert" },
+    "m-stats": { "icon": "📊", "name": "Data Explorer" },
+    "m-reason": { "icon": "🔑", "name": "Problem Solver" },
+    "s-body": { "icon": "🫀", "name": "Body Scientist" },
+    "s-plants": { "icon": "🌿", "name": "Plant Expert" },
+    "s-eco": { "icon": "🦋", "name": "Habitat Explorer" },
+    "s-matter": { "icon": "🧊", "name": "Materials Expert" },
+    "s-change": { "icon": "⚗️", "name": "Change Investigator" },
+    "s-forces": { "icon": "🧲", "name": "Forces Explorer" },
+    "s-elec": { "icon": "💡", "name": "Circuit Builder" },
+    "s-light": { "icon": "🔦", "name": "Light and Sound Explorer" },
+    "s-earth": { "icon": "🪐", "name": "Space Explorer" },
+    "s-design": { "icon": "🔬", "name": "Science Investigator" },
+    "s-data": { "icon": "🗂️", "name": "Evidence Expert" },
+    "e-retrieve": { "icon": "🔎", "name": "Information Finder" },
+    "e-infer": { "icon": "💭", "name": "Critical Thinker" },
+    "e-language": { "icon": "🎨", "name": "Language Analyst" },
+    "e-structure": { "icon": "🏗️", "name": "Text Architect" },
+    "e-vocab": { "icon": "📚", "name": "Vocabulary Builder" },
+    "e-grammar": { "icon": "🏆", "name": "Grammar Champion" },
+    "e-punct": { "icon": "✒️", "name": "Punctuation Pro" },
+    "e-sentences": { "icon": "✏️", "name": "Sentence Crafter" }
+  },
+  "milestones": [
+    { "id": "persistence", "rule": "persistence", "icon": "🌱", "name": "Kept going", "desc": "Mastered a topic that once needed more work." },
+    { "id": "improvement", "rule": "improvement", "min": 30, "icon": "📈", "name": "Big improvement", "desc": "Improved a topic score by 30 points or more on a later try." },
+    { "id": "journey-1", "rule": "journeyComplete", "min": 1, "icon": "🗺️", "name": "Journey complete", "desc": "Finished all six steps of a topic, from Learn to Check Understanding." },
+    { "id": "checkpoint-ready", "rule": "checkpointReady", "icon": "🌟", "name": "Checkpoint Ready", "desc": "Reached Exam-ready: strong topics, reasoning questions and mock results in every subject." }
+  ]
+}

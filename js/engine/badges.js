@@ -1,8 +1,9 @@
 // Mastery badges and weekly achievements. Awarded for understanding and
 // consistency only — never for speed, and nothing is ranked against others.
 
-import { overview, weeklyReport, weekIndex } from './analytics.js';
-import { isoDate } from '../core/util.js';
+import { overview, weeklyReport, weekIndex, readiness } from './analytics.js';
+import { isoDate, pct } from '../core/util.js';
+import { allJourneys, STEP_IDS } from './journey.js';
 
 export const MILESTONES = [
   { id: 'diag-all', icon: '🧭', name: 'Starting point', desc: 'Finished the diagnostic in all three subjects.', test: (s) => ['maths', 'science', 'english'].every((x) => s.diagnostics[x]) },
@@ -19,7 +20,72 @@ export function topicBadgeEarned(m) {
   return m.category === 'strong' && m.higherOrderOk;
 }
 
-/** Returns newly awarded badges and records them in state. */
+/** Display details for a topic mastery badge. Falls back to the original wording. */
+export function topicBadge(content, topicId) {
+  const t = content.topics[topicId];
+  const named = content.badges?.topicBadges?.[topicId];
+  return {
+    id: `topic:${topicId}`,
+    icon: named?.icon || '🏅',
+    name: named?.name || `${t.name} mastered`,
+    desc: named ? `Mastered ${t.name}: strong results including reasoning or application questions.` : 'Strong results including reasoning or application questions.',
+    topic: topicId,
+  };
+}
+
+// Topic-focused session kinds, grouped so that like is compared with like.
+const IMPROVE_GROUP = { lesson: 'guided', practice: 'practice', examstyle: 'challenge', challenge: 'challenge', topictest: 'check' };
+
+/** Rules for the milestone badges listed in data/badges.json. None of them reward speed. */
+export const RULES = {
+  /** A topic is mastered now after an earlier topic session scored under half. */
+  persistence(state, content, ov) {
+    return state.sessions.some((s) => s.topic && IMPROVE_GROUP[s.kind] && s.total && s.score / s.total < 0.5
+      && ov.mastery[s.topic] && topicBadgeEarned(ov.mastery[s.topic]));
+  },
+  /** A later session on the same topic and activity scored `min` points more than an earlier one. */
+  improvement(state, content, ov, b) {
+    const min = b.min || 30;
+    const lowest = {};
+    const list = state.sessions.filter((s) => s.topic && IMPROVE_GROUP[s.kind] && s.total).sort((a, b2) => (a.finishedAt || 0) - (b2.finishedAt || 0));
+    for (const s of list) {
+      const key = `${s.topic}|${IMPROVE_GROUP[s.kind]}`;
+      const p = pct(s.score, s.total);
+      if (lowest[key] != null && p - lowest[key] >= min) return true;
+      lowest[key] = Math.min(lowest[key] ?? 101, p);
+    }
+    return false;
+  },
+  /** All five activity steps done in `min` topics. */
+  journeyComplete(state, content, ov, b) {
+    const js = allJourneys(state, content);
+    return Object.values(js).filter((j) => STEP_IDS.every((id) => id === 'master' || j.steps[id])).length >= (b.min || 1);
+  },
+  checkpointReady(state, content) {
+    return readiness(state, content).label === 'Exam-ready';
+  },
+};
+
+/** Milestones from data/badges.json whose rule exists in this version of the code. */
+export function extraMilestones(content) {
+  return (content.badges?.milestones || []).filter((b) => b && b.id && RULES[b.rule]);
+}
+
+/** Display details for any badge id, or null if this version does not know it. */
+export function badgeById(content, id) {
+  if (id.startsWith('topic:')) return content.topics[id.slice(6)] ? topicBadge(content, id.slice(6)) : null;
+  return extraMilestones(content).find((b) => b.id === id) || MILESTONES.find((b) => b.id === id) || null;
+}
+
+/** Every badge that can be earned, grouped for the achievements page. */
+export function allBadges(content) {
+  return {
+    milestones: [...MILESTONES, ...extraMilestones(content)],
+    topics: Object.keys(content.topics).map((id) => topicBadge(content, id)),
+  };
+}
+
+/** Returns newly awarded badges and records them in state. Never removes a badge. */
 export function awardBadges(state, content) {
   const ov = overview(state, content);
   const fresh = [];
@@ -27,7 +93,16 @@ export function awardBadges(state, content) {
     const id = `topic:${topic}`;
     if (!state.badges[id] && topicBadgeEarned(m)) {
       state.badges[id] = { awardedAt: Date.now() };
-      fresh.push({ id, icon: '🏅', name: `${content.topics[topic].name} mastered`, desc: 'Strong results including reasoning or application questions.' });
+      fresh.push(topicBadge(content, topic));
+    }
+  }
+  for (const b of extraMilestones(content)) {
+    if (state.badges[b.id]) continue;
+    let ok = false;
+    try { ok = RULES[b.rule](state, content, ov, b); } catch (e) { console.warn('Badge rule failed', b.id, e); }
+    if (ok) {
+      state.badges[b.id] = { awardedAt: Date.now() };
+      fresh.push(b);
     }
   }
   for (const b of MILESTONES) {

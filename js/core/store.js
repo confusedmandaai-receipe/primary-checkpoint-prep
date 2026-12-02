@@ -24,6 +24,10 @@ export function emptyState() {
     badges: {}, // badgeId -> {awardedAt}
     weeklyFocus: {}, // weekIndex -> [topicIds]
     stats: { mistakesCorrected: 0 },
+    // Added for the learning journey. Additive only: older saves get an empty
+    // object from migrate() and nothing else in them is changed.
+    journey: {}, // topicId -> {learn, explore, practise, challenge, check: timestamps}
+    journeyLast: null, // {topic, ts}: the topic to offer under "Continue learning"
   };
 }
 

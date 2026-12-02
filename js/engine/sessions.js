@@ -13,6 +13,7 @@ export const KINDS = {
   mixed: { label: 'Mixed-topic practice', mode: 'feedback', hints: true },
   review: { label: 'Mistakes review', mode: 'feedback', hints: true },
   mini: { label: 'Mini challenge', mode: 'feedback', hints: true },
+  challenge: { label: 'Topic challenge', mode: 'feedback', hints: true },
   weekly: { label: 'Weekly check', mode: 'exam' },
   mock: { label: 'Mock examination', mode: 'exam', timed: true },
 };
@@ -90,6 +91,20 @@ export function buildSession(kind, opts, state, content) {
     const n = opts.n || (kind === 'lesson' ? 5 : kind === 'topictest' ? 8 : 8);
     qs = orderForDisplay(pickQuestions(pool, n, state, rand, { targetDifficulty: target }));
     title = `${t.name} — ${KINDS[kind].label.toLowerCase()}`;
+  } else if (kind === 'challenge') {
+    // About four minutes of application and reasoning questions on one topic.
+    const t = content.topics[opts.topic];
+    const pool = Q.filter((q) => q.pool === 'practice' && q.topic === opts.topic);
+    const higher = pool.filter((q) => q.skill !== 'knowledge');
+    const n = opts.n || 4;
+    let chosen = pickQuestions(higher, n, state, rand, { targetDifficulty: 2.4 });
+    // Topics with few higher-order questions top up with their hardest others.
+    if (chosen.length < n) {
+      const rest = pool.filter((q) => !chosen.includes(q)).sort((a, b) => (b.difficulty || 2) - (a.difficulty || 2));
+      chosen = [...chosen, ...rest.slice(0, n - chosen.length)];
+    }
+    qs = orderForDisplay(chosen);
+    title = `${t.name} — challenge`;
   } else if (kind === 'mixed' && opts.command) {
     const pool = Q.filter((q) => q.pool === 'practice' && q.command === opts.command && (!opts.subject || q.subject === opts.subject));
     qs = orderForDisplay(pickQuestions(pool, opts.n || 8, state, rand, { targetDifficulty: 2 }));
@@ -199,7 +214,7 @@ export function recordSession(state, spec, results, { startedAt, finishedAt = Da
     const outcome = updateQuestionCard(state.srs, q.id, !!r.ok && !r.hint, todayIso);
     if (outcome === 'corrected') state.stats.mistakesCorrected = (state.stats.mistakesCorrected || 0) + 1;
   }
-  if (spec.topic && ['practice', 'examstyle', 'topictest', 'lesson'].includes(spec.kind)) {
+  if (spec.topic && ['practice', 'examstyle', 'topictest', 'lesson', 'challenge'].includes(spec.kind)) {
     updateTopicCard(state.srs, spec.topic, results.length ? score / results.length : 0, todayIso);
   }
   if (spec.kind === 'diagnostic') {

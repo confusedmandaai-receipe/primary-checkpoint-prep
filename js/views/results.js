@@ -2,7 +2,40 @@ import { h, pct, groupBy, minutesLabel } from '../core/util.js';
 import { answerText, responseText } from '../engine/marking.js';
 import { KINDS } from '../engine/sessions.js';
 import { skillBreakdown } from '../engine/analytics.js';
-import { subjectChip, progressBar, renderVisual } from '../components/ui.js';
+import { subjectChip, progressBar, renderVisual, newBadgesPanel } from '../components/ui.js';
+import { badgeById } from '../engine/badges.js';
+import { topicJourney, STEPS, stepForKind } from '../engine/journey.js';
+
+// Exam-technique activities stay free of badges and journey prompts.
+const QUIET_KINDS = new Set(['mock', 'weekly', 'diagnostic']);
+const NEXT_LABEL = { learn: 'Read the lesson', explore: 'Explore the examples', practise: 'Guided practice', challenge: 'Take the challenge', check: 'Check my understanding', master: 'Try the check again' };
+
+/** Earlier finished session on the same topic and the same step, if any. */
+function previousOnTopic(state, s) {
+  const step = stepForKind(s.kind);
+  if (!s.topic || !step) return null;
+  return state.sessions.filter((x) => x.id !== s.id && x.topic === s.topic && stepForKind(x.kind) === step && x.total && (x.finishedAt || 0) < (s.finishedAt || 0))
+    .sort((a, b) => b.finishedAt - a.finishedAt)[0] || null;
+}
+
+function journeyNext(ctx, s) {
+  const t = ctx.content.topics[s.topic];
+  const j = topicJourney(s.topic, ctx.state);
+  const step = j.next ? STEPS.find((x) => x.id === j.next) : null;
+  const go = () => {
+    if (!step) return ctx.go(`#/journey/${s.topic}`);
+    if (step.id === 'learn' || step.id === 'explore') return ctx.go(`#/learn/${s.topic}?step=${step.id}`);
+    const kind = { practise: 'lesson', challenge: 'challenge', check: 'topictest', master: 'topictest' }[step.id];
+    return ctx.start(kind, { topic: s.topic, subject: t.subject });
+  };
+  return h('section', { class: 'sheet journey-next', style: 'margin-top:1rem' },
+    h('p', { class: 'small muted', style: 'margin:0' }, j.mastered ? `${t.name} journey` : `${t.name} journey · ${j.doneCount} of ${STEPS.length} steps done`),
+    h('h3', { style: 'margin:.2rem 0 .6rem' }, j.mastered ? 'Topic mastered — well done!' : `Next step: ${step.label}`),
+    j.mastered && j.doneCount < STEPS.length ? h('p', { class: 'small muted' }, 'The other steps stay open if you would like more practice.') : null,
+    h('div', { class: 'btn-row' },
+      j.mastered ? null : h('button', { type: 'button', class: 'btn small', onclick: go }, NEXT_LABEL[step.id]),
+      h('a', { class: `btn small ${j.mastered ? '' : 'ghost'}`, href: `#/journey/${s.topic}` }, 'See the topic journey')));
+}
 
 const SKILL_LABEL = { knowledge: 'Knowledge and recall', application: 'Applying skills', reasoning: 'Reasoning and explaining' };
 
@@ -39,6 +72,16 @@ export function renderResult(root, ctx, sessionId) {
       h('a', { class: 'btn', href: '#/' }, 'Back to today'),
       s.topic ? h('a', { class: 'btn secondary', href: `#/learn/${s.topic}` }, 'Open lesson') : null));
   root.append(top);
+
+  if (!QUIET_KINDS.has(s.kind)) {
+    const prev = previousOnTopic(state, s);
+    if (prev && p - pct(prev.score, prev.total) >= 15) {
+      top.append(h('p', { class: 'improve', style: 'flex-basis:100%;margin:0' }, `📈 Great improvement — up from ${pct(prev.score, prev.total)}% last time. You understood this concept!`));
+    }
+    const badges = newBadgesPanel((s.newBadges || []).map((id) => badgeById(content, id)));
+    if (badges) root.append(badges);
+    if (s.topic && stepForKind(s.kind)) root.append(journeyNext(ctx, s));
+  }
 
   // Topic & skill analysis (most useful for diagnostics, weekly checks and mocks)
   if (isExam || attempts.length >= 8) {

@@ -1,9 +1,11 @@
 import { h, pct, formatDate, isoDate } from '../core/util.js';
 import { overview, readiness, weekIndex } from '../engine/analytics.js';
-import { MILESTONES, growthStage, topicBadgeEarned } from '../engine/badges.js';
+import { growthStage, allBadges } from '../engine/badges.js';
+import { allJourneys } from '../engine/journey.js';
+import { journeyMap } from './journey.js';
 import { ring, progressBar, subjClass, categoryChip } from '../components/ui.js';
 
-const TABS = [['overview', 'Learning journey'], ['badges', 'Badges'], ['garden', 'Progress garden']];
+const TABS = [['overview', 'Learning journey'], ['badges', 'Achievements'], ['garden', 'Progress garden']];
 
 function plantSvg(stage, color) {
   const stem = ['', '<line x1="32" y1="66" x2="32" y2="56" stroke="#3f7d4f" stroke-width="3"/>',
@@ -44,6 +46,7 @@ export function renderProgress(root, ctx, query) {
   root.append(tabs);
 
   if (tab === 'overview') {
+    const journeys = allJourneys(state, content);
     for (const s of content.subjects) {
       const sp = ov.subjects[s.id];
       root.append(h('section', { class: `sheet tabbed ${subjClass(s.id)}`, style: 'margin-bottom:1rem' },
@@ -51,24 +54,22 @@ export function renderProgress(root, ctx, query) {
           h('h3', { style: 'margin:0' }, `${s.icon} ${s.name}`),
           h('span', { class: 'small muted' }, `${sp.counts.strong} strong · ${sp.counts.developing} developing · ${sp.counts.attention} need attention · ${sp.counts.untested} not assessed`)),
         h('div', { style: 'margin:.8rem 0' }, progressBar(sp.score, { subject: s.id, label: 'Subject mastery' })),
-        h('div', { class: 'path' }, s.topics.map((t) => {
-          const m = ov.mastery[t.id];
-          return h('a', { class: `stone ${m.category}`, href: `#/learn/${t.id}`, title: `${t.name}: ${m.n ? m.score + '% mastery' : 'not assessed yet'}` },
-            topicBadgeEarned(m) ? '🏅 ' : '', t.name);
-        }))));
+        journeyMap(ctx, s.id, journeys)));
     }
-    root.append(h('p', { class: 'small muted' }, 'Legend: ', categoryChip('strong'), ' ', categoryChip('developing'), ' ', categoryChip('attention'), ' ', categoryChip('untested'), '. A topic is Strong at 80%+ with at least one reasoning or application question right without a hint.'));
+    root.append(h('p', { class: 'small muted' }, '✓ mastered · ● where you left off · ◐ in progress · ○ not started yet. Dots show the six steps: Learn, Explore, Practise, Challenge, Check understanding, Master. A topic is mastered at 80%+ with at least one reasoning or application question right without a hint.'));
   }
 
   if (tab === 'badges') {
-    const topicBadges = Object.values(content.topics).map((t) => ({ id: `topic:${t.id}`, icon: '🏅', name: t.name, desc: 'Mastered: strong results including reasoning.' }));
-    const all = [...MILESTONES, ...topicBadges];
+    const { milestones, topics } = allBadges(content);
+    const all = [...milestones, ...topics];
     const earned = all.filter((b) => state.badges[b.id]).length;
-    root.append(h('p', { class: 'muted' }, `${earned} of ${all.length} earned. Badges are given for showing understanding and for steady work — never for speed.`),
+    root.append(h('p', { class: 'muted' }, `${earned} of ${all.length} earned. Badges are given for understanding, persistence and improvement — never for speed.`),
       h('h3', {}, 'Milestones'),
-      h('div', { class: 'badge-grid' }, MILESTONES.map((b) => badgeTile(b, state))),
-      h('h3', { style: 'margin-top:1.5rem' }, 'Topic mastery badges'),
-      h('div', { class: 'badge-grid' }, topicBadges.map((b) => badgeTile(b, state))));
+      h('div', { class: 'badge-grid' }, milestones.map((b) => badgeTile(b, state))));
+    for (const s of content.subjects) {
+      root.append(h('h3', { style: 'margin-top:1.5rem' }, `${s.icon} ${s.name} topic badges`),
+        h('div', { class: 'badge-grid' }, topics.filter((b) => content.topics[b.topic].subject === s.id).map((b) => badgeTile(b, state))));
+    }
   }
 
   if (tab === 'garden') {

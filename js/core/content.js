@@ -14,6 +14,11 @@ const FILES = {
   commandWords: 'data/command-words.json',
 };
 
+// Optional files: the site still works (with plainer badge names) if these fail to load.
+const OPTIONAL = {
+  badges: 'data/badges.json',
+};
+
 export function buildContent(raw) {
   const curriculum = raw.curriculum;
   const subjects = curriculum.subjects;
@@ -39,6 +44,10 @@ export function buildContent(raw) {
     passages,
     writing: raw.writing.tasks,
     commandWords: raw.commandWords.words,
+    badges: {
+      topicBadges: raw.badges?.topicBadges || {},
+      milestones: Array.isArray(raw.badges?.milestones) ? raw.badges.milestones : [],
+    },
   };
 }
 
@@ -50,5 +59,15 @@ export async function loadContent(base = '') {
       return [k, await res.json()];
     })
   );
-  return buildContent(Object.fromEntries(entries));
+  const optional = await Promise.all(
+    Object.entries(OPTIONAL).map(async ([k, path]) => {
+      try {
+        const res = await fetch(base + path, { cache: 'no-cache' });
+        return [k, res.ok ? await res.json() : null];
+      } catch {
+        return [k, null];
+      }
+    })
+  );
+  return buildContent(Object.fromEntries([...entries, ...optional]));
 }
