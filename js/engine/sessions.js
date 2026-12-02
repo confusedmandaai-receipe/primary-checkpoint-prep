@@ -14,6 +14,7 @@ export const KINDS = {
   review: { label: 'Mistakes review', mode: 'feedback', hints: true },
   mini: { label: 'Mini challenge', mode: 'feedback', hints: true },
   challenge: { label: 'Topic challenge', mode: 'feedback', hints: true },
+  mission: { label: 'Story mission', mode: 'feedback', hints: true },
   weekly: { label: 'Weekly check', mode: 'exam' },
   mock: { label: 'Mock examination', mode: 'exam', timed: true },
 };
@@ -91,6 +92,15 @@ export function buildSession(kind, opts, state, content) {
     const n = opts.n || (kind === 'lesson' ? 5 : kind === 'topictest' ? 8 : 8);
     qs = orderForDisplay(pickQuestions(pool, n, state, rand, { targetDifficulty: target }));
     title = `${t.name} — ${KINDS[kind].label.toLowerCase()}`;
+  } else if (kind === 'mission') {
+    // One chapter of a story mission: its own questions, in story order.
+    const m = content.missionById?.[opts.mission];
+    const ch = m?.chapters.find((c) => c.id === opts.chapter);
+    if (ch) {
+      qs = ch.questions.map((id) => content.qById[id]).filter(Boolean);
+      const n = m.chapters.indexOf(ch) + 1;
+      title = `${m.title} — Chapter ${n}: ${ch.title}`;
+    }
   } else if (kind === 'challenge') {
     // About four minutes of application and reasoning questions on one topic.
     const t = content.topics[opts.topic];
@@ -172,7 +182,7 @@ export function buildSession(kind, opts, state, content) {
     title = `${subj.name} mock examination`;
   }
 
-  return {
+  const spec = {
     kind,
     title,
     mode: KINDS[kind].mode,
@@ -183,6 +193,12 @@ export function buildSession(kind, opts, state, content) {
     questions: qs.map((q) => q.id),
     timeLimitSec,
   };
+  if (kind === 'mission') {
+    const m = content.missionById?.[opts.mission];
+    const ch = m?.chapters.find((c) => c.id === opts.chapter);
+    Object.assign(spec, { subject: m?.subject || null, mission: opts.mission, chapter: opts.chapter, scene: ch?.scene || null });
+  }
+  return spec;
 }
 
 export const MAX_REVIEW_CARDS = 60;
@@ -232,6 +248,7 @@ export function recordSession(state, spec, results, { startedAt, finishedAt = Da
     startedAt, finishedAt, score, total: results.length,
     durationSec: Math.round((finishedAt - startedAt) / 1000), timeLimitSec: spec.timeLimitSec,
     results: results.map((r) => ({ qid: r.qid, ok: !!r.ok, resp: r.resp, ns: !!r.ns, hint: !!r.hint, flag: !!r.flag })),
+    ...(spec.mission ? { mission: spec.mission, chapter: spec.chapter } : {}),
   };
   state.sessions.push(session);
   return session;

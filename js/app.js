@@ -22,6 +22,7 @@ import { renderReport } from './views/reports.js';
 import { renderSettings } from './views/settings.js';
 import { renderDiagnostic } from './views/diagnostic.js';
 import { renderJourney, renderTopicJourney } from './views/journey.js';
+import { renderMissions, renderMission } from './views/missions.js';
 
 const ACTIVE_KEY = 'checkpoint-prep:active-session';
 
@@ -139,6 +140,8 @@ const ROUTES = [
   [/^result\/([\w-]+)$/, (m) => renderResult(main, ctx, m[1])],
   [/^progress$/, (m, q) => renderProgress(main, ctx, q)],
   [/^journey$/, (m, q) => renderJourney(main, ctx, q)],
+  [/^missions$/, () => renderMissions(main, ctx)],
+  [/^missions\/([\w-]+)$/, (m) => renderMission(main, ctx, m[1])],
   [/^journey\/([\w-]+)$/, (m) => renderTopicJourney(main, ctx, m[1])],
   [/^reports$/, (m, q) => renderReport(main, ctx, q)],
   [/^settings$/, () => renderSettings(main, ctx)],

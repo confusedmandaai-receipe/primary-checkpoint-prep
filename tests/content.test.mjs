@@ -13,7 +13,7 @@ test('question ids are unique', () => {
 
 test('every question is well formed', () => {
   const skills = new Set(['knowledge', 'application', 'reasoning']);
-  const pools = new Set(['diagnostic', 'practice', 'mock']);
+  const pools = new Set(['diagnostic', 'practice', 'mock', 'mission']);
   for (const q of C.questions) {
     const where = q.id;
     assert.ok(C.topics[q.topic], `${where}: unknown topic`);

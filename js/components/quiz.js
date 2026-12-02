@@ -163,6 +163,10 @@ export function runQuiz(root, opts) {
       wrap.append(h('div', { class: 'note info', style: 'margin-bottom:1rem' }, 'Exam conditions: no hints and no feedback until you finish. Use the numbered boxes to move between questions and flag any you want to come back to. The timer keeps running if you leave.'));
     }
 
+    if (!exam && spec.scene && st.idx === 0) {
+      wrap.append(h('div', { class: 'story-scene' }, h('span', { 'aria-hidden': 'true' }, '📖 '), spec.scene));
+    }
+
     const passage = q.passage ? content.passages[q.passage] : null;
     const layout = h('div', { class: `q-layout${passage ? ' with-passage' : ''}` });
     if (passage) layout.append(renderPassage(passage));

@@ -434,3 +434,25 @@ main:focus { outline: none; }
 .improve { font-weight: 700; color: var(--good); }
 .mini-bars .bar { display: block; }
 .page-head .t-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+/* ---------- story missions (phase 2) ---------- */
+.mission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0.9rem; }
+.mission-card { display: flex; gap: 0.9rem; align-items: flex-start; padding: 1rem 1.1rem; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--subj, var(--ink)); border-radius: var(--radius-m); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+.mission-card:hover { border-color: var(--ink-3); border-left-color: var(--subj, var(--ink)); }
+.mission-card.locked { box-shadow: none; background: transparent; border-style: dashed; border-left-style: solid; }
+.mission-card.locked .m-icon { filter: grayscale(1); opacity: 0.5; }
+.m-icon { font-size: 2.2rem; line-height: 1; flex: none; }
+.m-body { display: grid; gap: 0.3rem; min-width: 0; }
+.m-top { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.m-title { font-family: var(--font-head); font-weight: 600; font-size: var(--step-1); line-height: 1.2; }
+.chapter-dots { display: inline-flex; gap: 4px; margin-top: 0.2rem; }
+.chapter-dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--paper-2); border: 1px solid var(--line); }
+.chapter-dots i.on { background: var(--subj, var(--ink)); border-color: var(--subj, var(--ink)); }
+.story { font-size: 1.05rem; line-height: 1.6; max-width: 62ch; }
+.mission-head .story { color: var(--ink); }
+.story-scene { margin: 0 0 1rem; padding: 0.8rem 1rem; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--highlight); border-radius: var(--radius-m); font-size: 1.02rem; line-height: 1.55; }
+.case-note { margin: 0.5rem 0 0.8rem; padding: 0.7rem 0.9rem; background: var(--paper-2); border-radius: var(--radius-s); }
+.case-file ol { padding-left: 1.3rem; }
+.case-file li { margin-bottom: 0.5rem; max-width: 70ch; }
+.mission-end h3 { margin: 0 0 0.3rem; }
+.mission-end p { margin: 0; }

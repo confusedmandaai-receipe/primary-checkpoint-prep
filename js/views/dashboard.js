@@ -69,6 +69,7 @@ function homeCards(ctx, { next, inProgress, rd }) {
   const pick = topicIds[(Number(today.replace(/-/g, '')) % topicIds.length + topicIds.length) % topicIds.length];
   cards.append(card('explore', 'Explore & discover',
     h('ul', { class: 'link-list' },
+      content.missions?.length ? h('li', {}, h('a', { href: '#/missions' }, '📖 Story missions')) : null,
       pick ? h('li', {}, h('a', { href: `#/learn/${pick}?step=explore` }, `Worked examples: ${content.topics[pick].name}`)) : null,
       h('li', {}, h('a', { href: '#/practice/command-words' }, 'Command words: what the question wants')),
       h('li', {}, h('a', { href: '#/practice/writing' }, 'Writing studio')))));

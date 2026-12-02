@@ -6,6 +6,7 @@ import { subjectChip, progressBar, renderVisual, newBadgesPanel } from '../compo
 import { badgeById } from '../engine/badges.js';
 import { topicJourney, STEPS, stepForKind } from '../engine/journey.js';
 import { growthMessage } from '../engine/garden.js';
+import { findChapter, missionProgress } from '../engine/missions.js';
 
 // Exam-technique activities stay free of badges and journey prompts.
 const QUIET_KINDS = new Set(['mock', 'weekly', 'diagnostic']);
@@ -17,6 +18,19 @@ function previousOnTopic(state, s) {
   if (!s.topic || !step) return null;
   return state.sessions.filter((x) => x.id !== s.id && x.topic === s.topic && stepForKind(x.kind) === step && x.total && (x.finishedAt || 0) < (s.finishedAt || 0))
     .sort((a, b) => b.finishedAt - a.finishedAt)[0] || null;
+}
+
+function missionNext(ctx, { mission, chapter }) {
+  const p = missionProgress(mission, ctx.state);
+  return h('section', { class: 'sheet mission-next', style: 'margin-top:1rem' },
+    h('p', { class: 'small muted', style: 'margin:0' }, `${mission.icon} ${mission.title} · ${p.doneCount} of ${p.total} chapters`),
+    h('div', { class: 'case-note' }, h('b', {}, '📁 Case note: '), chapter.caseNote),
+    p.complete ? h('p', { class: 'story' }, mission.ending) : null,
+    h('div', { class: 'btn-row' },
+      p.complete
+        ? null
+        : h('button', { type: 'button', class: 'btn small', onclick: () => ctx.start('mission', { mission: mission.id, chapter: p.next.id }) }, `Next chapter: ${p.next.title}`),
+      h('a', { class: `btn small ${p.complete ? '' : 'ghost'}`, href: `#/missions/${mission.id}` }, p.complete ? 'See the case file' : 'Mission page')));
 }
 
 function journeyNext(ctx, s) {
@@ -50,6 +64,7 @@ export function renderResult(root, ctx, sessionId) {
 
   let headline;
   if (s.kind === 'diagnostic') headline = 'Diagnostic complete. Your plan has been updated to focus on the topics that need it most.';
+  else if (s.kind === 'mission') headline = p === 100 ? 'Excellent work — every question solved!' : 'Chapter finished! Read the case note below — it sums up the key idea.';
   else if (!s.topic && p < 65) headline = 'Use the topic and skill breakdown below to see where to focus next. Wrong answers will come back in your mistakes review.';
   else if (p >= 85) headline = 'Excellent work — this is secure.';
   else if (p >= 65) headline = 'Good progress. Review the explanations for the ones you missed.';
@@ -88,6 +103,10 @@ export function renderResult(root, ctx, sessionId) {
         h('a', { href: '#/progress?tab=garden' }, 'See my garden')));
     }
     if (s.topic && stepForKind(s.kind)) root.append(journeyNext(ctx, s));
+    if (s.kind === 'mission') {
+      const found = findChapter(content, s.mission, s.chapter);
+      if (found) root.append(missionNext(ctx, found));
+    }
   }
 
   // Topic & skill analysis (most useful for diagnostics, weekly checks and mocks)

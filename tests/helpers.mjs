@@ -19,5 +19,6 @@ export function loadContentSync() {
     writing: read('data/writing.json'),
     commandWords: read('data/command-words.json'),
     badges: read('data/badges.json'),
+    missions: read('data/missions.json'),
   });
 }

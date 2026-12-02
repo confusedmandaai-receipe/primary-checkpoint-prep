@@ -17,6 +17,7 @@ const FILES = {
 // Optional files: the site still works (with plainer badge names) if these fail to load.
 const OPTIONAL = {
   badges: 'data/badges.json',
+  missions: 'data/missions.json',
 };
 
 export function buildContent(raw) {
@@ -24,10 +25,15 @@ export function buildContent(raw) {
   const subjects = curriculum.subjects;
   const topics = {};
   for (const s of subjects) for (const t of s.topics) topics[t.id] = { ...t, subject: s.id };
+  // Story-mission questions use their own 'mission' pool, so practice sets,
+  // diagnostics and mocks (which pick by pool) never include them.
+  const missionQuestions = Array.isArray(raw.missions?.questions) ? raw.missions.questions : [];
+  const missions = Array.isArray(raw.missions?.missions) ? raw.missions.missions : [];
   const questions = [
     ...raw.qMaths.questions,
     ...raw.qScience.questions,
     ...raw.qEnglish.questions,
+    ...missionQuestions,
   ];
   const qById = Object.fromEntries(questions.map((q) => [q.id, q]));
   const lessons = {};
@@ -44,6 +50,8 @@ export function buildContent(raw) {
     passages,
     writing: raw.writing.tasks,
     commandWords: raw.commandWords.words,
+    missions,
+    missionById: Object.fromEntries(missions.map((m) => [m.id, m])),
     badges: {
       topicBadges: raw.badges?.topicBadges || {},
       milestones: Array.isArray(raw.badges?.milestones) ? raw.badges.milestones : [],

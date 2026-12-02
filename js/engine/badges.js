@@ -4,6 +4,7 @@
 import { overview, weeklyReport, weekIndex, readiness } from './analytics.js';
 import { isoDate, pct } from '../core/util.js';
 import { allJourneys, STEP_IDS } from './journey.js';
+import { missionProgress } from './missions.js';
 
 export const MILESTONES = [
   { id: 'diag-all', icon: '🧭', name: 'Starting point', desc: 'Finished the diagnostic in all three subjects.', test: (s) => ['maths', 'science', 'english'].every((x) => s.diagnostics[x]) },
@@ -64,11 +65,24 @@ export const RULES = {
   checkpointReady(state, content) {
     return readiness(state, content).label === 'Exam-ready';
   },
+  /** Every chapter of one story mission finished. */
+  missionComplete(state, content, ov, b) {
+    const m = content.missionById?.[b.mission];
+    return !!m && missionProgress(m, state).complete;
+  },
 };
 
-/** Milestones from data/badges.json whose rule exists in this version of the code. */
+/** One badge per story mission, from data/missions.json. */
+export function missionBadges(content) {
+  return (content.missions || []).filter((m) => m.badge).map((m) => ({
+    id: `mission:${m.id}`, rule: 'missionComplete', mission: m.id,
+    icon: m.badge.icon, name: m.badge.name, desc: m.badge.desc,
+  }));
+}
+
+/** Milestones from data/badges.json and the story missions whose rule exists in this version of the code. */
 export function extraMilestones(content) {
-  return (content.badges?.milestones || []).filter((b) => b && b.id && RULES[b.rule]);
+  return [...(content.badges?.milestones || []), ...missionBadges(content)].filter((b) => b && b.id && RULES[b.rule]);
 }
 
 /** Display details for any badge id, or null if this version does not know it. */

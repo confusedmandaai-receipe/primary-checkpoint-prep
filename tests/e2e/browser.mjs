@@ -14,7 +14,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KEY = 'checkpoint-prep:v1';
 const ACTIVE = 'checkpoint-prep:active-session';
 const LEGACY = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/legacy-states.json'), 'utf8'));
-const QS = Object.fromEntries(['maths', 'science', 'english'].flatMap((s) => JSON.parse(readFileSync(join(ROOT, `data/questions/${s}.json`), 'utf8')).questions.map((q) => [q.id, q])));
+const QS = Object.fromEntries([
+  ...['maths', 'science', 'english'].flatMap((s) => JSON.parse(readFileSync(join(ROOT, `data/questions/${s}.json`), 'utf8')).questions),
+  ...JSON.parse(readFileSync(join(ROOT, 'data/missions.json'), 'utf8')).questions,
+].map((q) => [q.id, q]));
 const SHOTS = process.env.SHOTS || null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -97,7 +100,8 @@ async function answer(page, correct) {
 
 const ROUTES = ['', 'plan', 'learn', 'learn?subject=science', 'learn/m-frac', 'practice', 'practice/writing', 'practice/command-words',
   'exams', 'progress', 'progress?tab=badges', 'progress?tab=garden', 'reports', 'settings', 'diagnostic',
-  'journey', 'journey?subject=english', 'journey/m-frac', 'journey/e-grammar'];
+  'journey', 'journey?subject=english', 'journey/m-frac', 'journey/e-grammar',
+  'missions', 'missions/missing-planet', 'missions/grammar-detective'];
 
 // 1. Every page works for students with real saved progress, and nothing they earned changes.
 for (const [key, fx] of Object.entries(LEGACY)) {
@@ -287,11 +291,62 @@ await check('garden: seed, leaves and bloom; growth notes; can be turned off', a
   await page.context().close();
 });
 
+await check('story mission: locked until a topic starts, scene, hint and retry, case note, next chapter, reload', async () => {
+  const page = await openWith(blank);
+  await visit(page, 'missions');
+  assert.equal(await page.locator('.mission-card').count(), 4);
+  assert.equal(await page.locator('.mission-card.locked').count(), 4, 'a brand-new student has every mission locked');
+  await visit(page, 'missions/missing-planet');
+  assert.equal(await page.getByRole('button', { name: /Start the mission/ }).count(), 0);
+  // Starting Earth and space (reading its lesson) opens The Missing Planet.
+  await visit(page, 'learn/s-earth?step=learn');
+  await page.getByRole('button', { name: /I’ve read this/ }).click();
+  await visit(page, 'missions');
+  assert.equal(await page.locator('.mission-card.locked').count(), 3);
+  await visit(page, '');
+  await page.getByRole('link', { name: /Story missions/ }).click();
+  await page.waitForSelector('.mission-grid');
+  await page.locator('.mission-card', { hasText: 'The Missing Planet' }).click();
+  await page.waitForSelector('.chapters');
+  assert.equal(await page.locator('.chapters .step.locked').count(), 3, 'only chapter 1 is open');
+  await page.getByRole('button', { name: 'Start the mission' }).click();
+  await page.waitForSelector('.q-card');
+  assert.match(await page.locator('.story-scene').innerText(), /Bolt’s chart/);
+  assert.match(await page.locator('.quiz-top h1').innerText(), /Chapter 1: The gap in the chart/);
+  // A wrong answer: hint and a second try, never the end of the story.
+  await answer(page, false);
+  await page.locator('.retry-box').waitFor();
+  await answer(page, true);
+  await page.locator('.feedback.good').waitFor();
+  await page.getByRole('button', { name: /Next question/ }).click();
+  assert.equal(await page.locator('.story-scene').count(), 0, 'the scene only shows with the first question');
+  await answer(page, true);
+  await page.getByRole('button', { name: /See results/ }).click();
+  await page.waitForSelector('.mission-next');
+  assert.match(await page.locator('.case-note').innerText(), /Mercury, Venus, Earth, Mars/);
+  assert.match(await page.locator('.mission-next').innerText(), /1 of 4 chapters/);
+  const s1 = await saved(page);
+  assert.equal(s1.sessions.at(-1).mission, 'missing-planet');
+  assert.equal(s1.sessions.at(-1).chapter, 'c1');
+  assert.ok(s1.attempts.some((a) => a.qid === 'mis-mpl-1a' && a.t === 's-earth'), 'answers count towards Earth and space');
+  // Straight on to chapter 2 from the results page.
+  await page.getByRole('button', { name: /Next chapter: Bolt’s mixed-up log/ }).click();
+  await page.waitForSelector('.q-card');
+  assert.match(await page.locator('.quiz-top h1').innerText(), /Chapter 2/);
+  await page.getByRole('button', { name: 'Leave' }).click();
+  await page.reload();
+  await visit(page, 'missions/missing-planet');
+  assert.equal(await page.locator('.chapters .step.done').count(), 1, 'chapter 1 saved after reload');
+  assert.match(await page.locator('.case-file').innerText(), /The gap in the chart/);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
 // 4. Layout at phone, tablet and desktop widths.
 for (const vp of [{ width: 375, height: 812 }, { width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
   await check(`layout at ${vp.width}px has no sideways scrolling`, async () => {
     const page = await openWith(LEGACY.needsPush.state, { viewport: vp });
-    for (const r of ['', 'journey', 'journey/m-frac', 'progress', 'progress?tab=badges', 'progress?tab=garden', 'learn/m-frac']) {
+    for (const r of ['', 'journey', 'journey/m-frac', 'progress', 'progress?tab=badges', 'progress?tab=garden', 'learn/m-frac', 'missions', 'missions/missing-planet']) {
       await visit(page, r);
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `${(r || 'today').replace(/[/?=]/g, '-')}-${vp.width}.png`), fullPage: r === '' });
     }

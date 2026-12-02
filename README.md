@@ -21,6 +21,8 @@ A personal study coach for Cambridge Primary Checkpoint **Mathematics (0096)**, 
   - **Learning journey** (`#/journey`). Every topic has six steps: Learn, Explore, Practise, Challenge (about 4 minutes of problem-solving), Check understanding and Master. On the journey page the steps open in order, but they never block the 90-day plan or the Learn and Practise pages.
   - **Named mastery badges**, such as Fraction Explorer, Grammar Champion and Science Investigator, plus Kept going, Big improvement, Journey complete and Checkpoint Ready. Badges are shown quietly on the results page, never as pop-ups, and never during mocks.
   - **Hint, then a second try.** In practice activities, a first wrong answer gets an encouraging message and the hint instead of the answer. Mocks, checks and diagnostics are unchanged.
+  - **Story missions** (`#/missions`). Four optional adventures: The Missing Planet, The Mystery of the Missing Numbers, The Detective's Grammar Challenge and The Science Explorer. Each chapter is a short scene with two original questions and a "case note". A mission opens once one of its topics has been started, and its chapters then open in order. Answers count towards topic mastery, but mission questions never appear in practice sets, diagnostics, mocks or the plan.
+  - **Progress garden.** Each topic is a plant: a seed when the topic is started, a leaf for each journey step, and a bloom when it is mastered. It can be turned off in Settings.
   - **Home cards** for Continue learning, My learning journey, Today's challenge, Explore & discover, My achievements and Checkpoint practice. There is also an optional progress garden.
 
 ## Run locally
@@ -53,6 +55,7 @@ data/passages.json    original reading passages
 data/writing.json     writing tasks with success criteria
 data/command-words.json
 data/badges.json      badge names and milestone badges (optional: plain names are used if missing)
+data/missions.json    story missions and their questions (optional; questions use the 'mission' pool)
 js/engine/journey.js  six-step learning journey (pure; reads older saves too)
 tests/                node:test suites for content, engine and gamification
 tests/fixtures/       realistic saved progress from before the journey update

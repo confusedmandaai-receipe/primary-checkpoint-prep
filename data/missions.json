@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "note": "Optional story missions. Every question is original, uses the 'mission' pool (so it never appears in diagnostics, practice sets or mocks) and counts towards topic mastery like any other answer.",
+  "missions": [
+    {
+      "id": "missing-planet",
+      "subject": "science",
+      "title": "The Missing Planet",
+      "icon": "🔭",
+      "blurb": "A planet has vanished from the observatory’s star chart. Check the facts, read the data and put the solar system back together.",
+      "topics": ["s-earth", "s-data"],
+      "badge": { "icon": "🔭", "name": "Planet Finder", "desc": "Completed the story mission The Missing Planet." },
+      "intro": "Captain Nova’s observatory robot, Bolt, has been tidying the star charts — and now a planet is missing from the map of the solar system. Captain Nova needs a sharp scientist to check every fact before the chart is printed again.",
+      "ending": "Chart restored! Mars was hiding under a smudge all along. Captain Nova adds a gold star to Bolt’s log: “Excellent investigating — couldn’t have done it without you.”",
+      "chapters": [
+        {
+          "id": "c1", "title": "The gap in the chart",
+          "scene": "Bolt’s chart lists the planets in order from the Sun, but there is a gap in the line. Captain Nova taps the screen: “Let’s start with what we know for certain.”",
+          "questions": ["mis-mpl-1a", "mis-mpl-1b"],
+          "caseNote": "The Sun is a star at the centre of our solar system. Eight planets orbit it, in this order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune."
+        },
+        {
+          "id": "c2", "title": "Bolt’s mixed-up log",
+          "scene": "Bolt keeps a log of everything it sees through the observatory window. Some of its notes about the Earth are muddled — and muddled notes lead to muddled charts.",
+          "questions": ["mis-mpl-2a", "mis-mpl-2b"],
+          "caseNote": "The Earth spins on its axis once every 24 hours, giving day and night. It orbits the Sun once every 365¼ days — one year."
+        },
+        {
+          "id": "c3", "title": "The temperature clue",
+          "scene": "Captain Nova finds an old data table about the four planets closest to the Sun. “Numbers don’t lie,” she says, “but we have to read them carefully.”",
+          "questions": ["mis-mpl-3a", "mis-mpl-3b"],
+          "caseNote": "When a result doesn’t fit a pattern, don’t ignore it — it tells you another factor is involved. Venus is hotter than Mercury because its thick atmosphere traps heat."
+        },
+        {
+          "id": "c4", "title": "Putting it back",
+          "scene": "Bolt beeps loudly: Mars was hiding under a smudge on the chart! Before Captain Nova signs off the new chart, there are two last checks about the Moon.",
+          "questions": ["mis-mpl-4a", "mis-mpl-4b"],
+          "caseNote": "The Moon gives out no light of its own. Its phases are the different amounts of its sunlit half that we can see as it orbits the Earth, about once a month."
+        }
+      ]
+    },
+    {
+      "id": "missing-numbers",
+      "subject": "maths",
+      "title": "The Mystery of the Missing Numbers",
+      "icon": "🕵️",
+      "blurb": "Someone has rubbed the numbers off the exhibits at the Number Museum. Use patterns, place value and reasoning to put them back.",
+      "topics": ["m-seq", "m-place", "m-calc", "m-reason"],
+      "badge": { "icon": "🕵️", "name": "Number Detective", "desc": "Completed the story mission The Mystery of the Missing Numbers." },
+      "intro": "Overnight, someone crept into the Number Museum and rubbed numbers off the exhibits. Detective Digit needs an assistant who can work out what each missing number must be — using clues, not guesses.",
+      "ending": "Case closed! Every exhibit has its number back, and the thief turned out to be the museum cat, who had been rolling on the chalkboards. Detective Digit writes in the case book: “Brilliant assistant.”",
+      "chapters": [
+        {
+          "id": "c1", "title": "The gallery of patterns",
+          "scene": "In the first gallery, a row of number tiles has a gap in it. Detective Digit says: “Every pattern has a rule. Find the rule and you’ll find the number.”",
+          "questions": ["mis-mmn-1a", "mis-mmn-1b"],
+          "caseNote": "A term-to-term rule tells you how to get from one term to the next. Always check that the rule works for every pair of terms, not just the first two."
+        },
+        {
+          "id": "c2", "title": "The safe code",
+          "scene": "The museum safe has a code, and the only clues are written in words on two cards. Detective Digit hands them over: “Place value will crack this.”",
+          "questions": ["mis-mmn-2a", "mis-mmn-2b"],
+          "caseNote": "Each place is worth ten times the place to its right. To round, look only at the digit just to the right of the place you are rounding to: 5 or more rounds up."
+        },
+        {
+          "id": "c3", "title": "The cold store",
+          "scene": "Downstairs, the labels on the cold-store thermometers have been smudged. Detective Digit shivers: “Negative numbers — my favourite.”",
+          "questions": ["mis-mmn-3a", "mis-mmn-3b"],
+          "caseNote": "Use a number line for negative numbers: count to zero first, then carry on. The difference between −4 and 9 is 4 + 9 = 13."
+        },
+        {
+          "id": "c4", "title": "The final riddle",
+          "scene": "On the director’s desk is one last note — a riddle and a puzzle that reveal the number of the stolen exhibit.",
+          "questions": ["mis-mmn-4a", "mis-mmn-4b"],
+          "caseNote": "For riddles and balance puzzles, work out what you know first, then test each possibility against every clue."
+        }
+      ]
+    },
+    {
+      "id": "grammar-detective",
+      "subject": "english",
+      "title": "The Detective’s Grammar Challenge",
+      "icon": "🗝️",
+      "blurb": "The notes about a missing museum key are full of language mistakes. Spot the errors to find the truth.",
+      "topics": ["e-grammar", "e-punct", "e-sentences"],
+      "badge": { "icon": "🗝️", "name": "Grammar Sleuth", "desc": "Completed the story mission The Detective’s Grammar Challenge." },
+      "intro": "Detective Lark has a stack of notes about a missing museum key, but every note has language mistakes in it. Lark believes that careful writing tells the truth — so the errors must be found and fixed.",
+      "ending": "The key was in the gardener’s boot all along, and every note in the file is now error-free. Detective Lark stamps the report: CASE CLOSED.",
+      "chapters": [
+        {
+          "id": "c1", "title": "The witness statements",
+          "scene": "Two witnesses wrote statements about the night the key went missing. Detective Lark frowns: “Their verbs don’t agree with their subjects.”",
+          "questions": ["mis-mgd-1a", "mis-mgd-1b"],
+          "caseNote": "A verb must agree with its subject. Find the real subject first — in “the box of keys”, the subject is the box, so the verb is singular."
+        },
+        {
+          "id": "c2", "title": "The torn note",
+          "scene": "A torn note was found by the door. “The punctuation might tell us who wrote it,” says Lark, reaching for a magnifying glass.",
+          "questions": ["mis-mgd-2a", "mis-mgd-2b"],
+          "caseNote": "Apostrophes show who owns something: the butler’s key. In direct speech, the spoken words and their punctuation go inside the speech marks."
+        },
+        {
+          "id": "c3", "title": "Joining the clues",
+          "scene": "Lark’s notebook is full of short clues. “Let’s join them into clearer sentences,” Lark says, “so the jury can follow our thinking.”",
+          "questions": ["mis-mgd-3a", "mis-mgd-3b"],
+          "caseNote": "Conjunctions join ideas: but shows contrast, so shows a result, because gives a reason. A relative clause (who, which, that) adds detail about a noun."
+        },
+        {
+          "id": "c4", "title": "The final report",
+          "scene": "Detective Lark’s draft report is nearly finished, but two last errors need fixing before the case can be closed.",
+          "questions": ["mis-mgd-4a", "mis-mgd-4b"],
+          "caseNote": "Proper nouns — names of people, places and days — need capital letters. Keep verbs in the same tense unless the time really changes."
+        }
+      ]
+    },
+    {
+      "id": "science-explorer",
+      "subject": "science",
+      "title": "The Science Explorer",
+      "icon": "🪂",
+      "blurb": "Plan a fair parachute test for a supply drop to a mountain camp, explain the forces and read the results like a real scientist.",
+      "topics": ["s-design", "s-forces", "s-data", "s-matter", "s-change"],
+      "badge": { "icon": "🪂", "name": "Expedition Scientist", "desc": "Completed the story mission The Science Explorer." },
+      "intro": "Explorer Sam is sending supplies to a camp high in the mountains. The parcels need parachutes, and the camp’s ice and water need checking. Sam needs a scientist to plan, test and explain everything properly.",
+      "ending": "Mission complete! The camp has its supplies, the parachutes worked perfectly, and Sam’s notebook is full of fair tests, patterns and conclusions.",
+      "chapters": [
+        {
+          "id": "c1", "title": "Planning the test",
+          "scene": "Sam wants to find out which parachute size makes a parcel fall most slowly. “Before we drop anything,” Sam says, “the test has to be fair.”",
+          "questions": ["mis-mse-1a", "mis-mse-1b"],
+          "caseNote": "In a fair test you change one variable (the independent variable), measure one (the dependent variable) and keep everything else the same (the control variables)."
+        },
+        {
+          "id": "c2", "title": "Testing the drop",
+          "scene": "Sam drops the parcels from a high balcony. The bigger parachutes drift down much more slowly than the small ones.",
+          "questions": ["mis-mse-2a", "mis-mse-2b"],
+          "caseNote": "Air resistance pushes up against a falling parachute. When it balances gravity, the forces are balanced and the parcel falls at a steady speed."
+        },
+        {
+          "id": "c3", "title": "Reading the results",
+          "scene": "Sam writes the results in a table. Every parachute was dropped three times, just to be sure.",
+          "questions": ["mis-mse-3a", "mis-mse-3b"],
+          "caseNote": "Repeat measurements so you can spot anomalous results. Describe a pattern by saying how one variable changes as the other changes."
+        },
+        {
+          "id": "c4", "title": "At the mountain camp",
+          "scene": "The supplies land safely! At the camp, Sam checks the ice store and lights the campfire for dinner.",
+          "questions": ["mis-mse-4a", "mis-mse-4b"],
+          "caseNote": "Changes of state — melting, freezing, evaporating and condensing — are reversible. Burning makes new materials such as ash and smoke, so it is irreversible."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "mis-mpl-1a", "subject": "science", "topic": "s-earth", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Bolt’s chart lists the planets in order from the Sun: Mercury, Venus, Earth, ___, Jupiter. Which planet is missing?",
+      "options": ["Mars", "Saturn", "Neptune", "Uranus"], "answer": 0,
+      "mistakes": { "1": "Saturn comes after Jupiter, not before it", "2": "Neptune is the planet furthest from the Sun" },
+      "hint": "It is often called the red planet.",
+      "explanation": "In order from the Sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. Mars is the fourth planet."
+    },
+    {
+      "id": "mis-mpl-1b", "subject": "science", "topic": "s-earth", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Bolt has labelled the Sun as a planet. What is the Sun?",
+      "options": ["A star", "A planet", "A moon", "A comet"], "answer": 0,
+      "mistakes": { "1": "Planets orbit the Sun and do not give out their own light" },
+      "hint": "It gives out its own light and heat.",
+      "explanation": "The Sun is a star. The planets orbit the Sun, and we see them because they reflect its light."
+    },
+    {
+      "id": "mis-mpl-2a", "subject": "science", "topic": "s-earth", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "explain", "type": "mcq",
+      "prompt": "Bolt writes in its log: “Day and night happen because the Sun travels around the Earth.” Which correction is right?",
+      "options": ["Day and night happen because the Earth spins on its axis.", "Day and night happen because the Earth orbits the Sun.", "Night happens when the Moon blocks the Sun.", "Night happens when clouds cover the Sun."], "answer": 0,
+      "mistakes": { "1": "One orbit of the Sun takes a year, not a day", "2": "The Moon only blocks the Sun during a rare solar eclipse" },
+      "hint": "Think about something that happens once every 24 hours.",
+      "explanation": "The Earth spins (rotates) on its axis once every 24 hours. The half facing the Sun has day and the half facing away has night. The Sun only appears to move across the sky."
+    },
+    {
+      "id": "mis-mpl-2b", "subject": "science", "topic": "s-earth", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "give", "type": "numeric",
+      "prompt": "How many days does the Earth take to orbit the Sun once? Give your answer to the nearest whole day.",
+      "answer": 365, "unit": "days",
+      "mistakes": { "24": "24 hours is one spin of the Earth — one day, not one orbit", "28": "About a month is how long the Moon takes to orbit the Earth" },
+      "hint": "This length of time is called a year.",
+      "explanation": "The Earth takes about 365¼ days to orbit the Sun once. That is one year."
+    },
+    {
+      "id": "mis-mpl-3a", "subject": "science", "topic": "s-data", "pool": "mission", "skill": "application", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Look at Captain Nova’s table. Which planet has the highest average temperature?",
+      "stimulus": { "type": "table", "caption": "Average surface temperature of the four inner planets", "headers": ["Planet", "Average temperature (°C)"], "rows": [["Mercury", "167"], ["Venus", "464"], ["Earth", "15"], ["Mars", "−65"]] },
+      "options": ["Venus", "Mercury", "Earth", "Mars"], "answer": 0,
+      "mistakes": { "1": "Mercury is closest to the Sun, but the table shows it is not the hottest" },
+      "hint": "Find the biggest number in the temperature column.",
+      "explanation": "Venus has the highest average temperature in the table, 464 °C — even higher than Mercury’s 167 °C."
+    },
+    {
+      "id": "mis-mpl-3b", "subject": "science", "topic": "s-data", "pool": "mission", "skill": "reasoning", "difficulty": 3, "command": "explain", "type": "mcq",
+      "prompt": "Venus is further from the Sun than Mercury, but the table shows it is hotter. Which conclusion does the data best support?",
+      "stimulus": { "type": "table", "caption": "Average surface temperature of the four inner planets", "headers": ["Planet", "Average temperature (°C)"], "rows": [["Mercury", "167"], ["Venus", "464"], ["Earth", "15"], ["Mars", "−65"]] },
+      "options": ["Distance from the Sun is not the only thing that affects a planet’s temperature.", "Planets further from the Sun are always hotter.", "Mercury must be further from the Sun than Venus.", "The table must be wrong, so it should be ignored."], "answer": 0,
+      "mistakes": { "1": "Earth and Mars are further away than Venus and are much colder, so this pattern does not hold", "3": "A result that breaks a pattern is evidence too — it shows another factor is involved" },
+      "hint": "Does the pattern “closer to the Sun means hotter” work for every planet in the table?",
+      "explanation": "Mostly, planets closer to the Sun are hotter, but Venus breaks the pattern. So something else must matter as well: Venus has a very thick atmosphere that traps heat. A good conclusion only claims what the data shows."
+    },
+    {
+      "id": "mis-mpl-4a", "subject": "science", "topic": "s-earth", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "explain", "type": "mcq",
+      "prompt": "Over a month, the Moon seems to change shape from a thin crescent to a full Moon and back again. Why?",
+      "options": ["As the Moon orbits the Earth, we see different amounts of its sunlit half.", "The Earth’s shadow covers a different part of the Moon each night.", "Clouds hide different parts of the Moon.", "The Moon grows bigger and then smaller."], "answer": 0,
+      "mistakes": { "1": "The Earth’s shadow only falls on the Moon during a lunar eclipse" },
+      "hint": "Half of the Moon is always lit by the Sun.",
+      "explanation": "The Sun always lights half of the Moon. As the Moon orbits the Earth (about once a month), we see different amounts of that lit half, so it appears to change shape. These are the phases of the Moon."
+    },
+    {
+      "id": "mis-mpl-4b", "subject": "science", "topic": "s-earth", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Which of these gives out its own light?",
+      "options": ["The Sun", "The Moon", "Mars", "The Earth"], "answer": 0,
+      "mistakes": { "1": "The Moon only reflects light from the Sun" },
+      "hint": "Only one of these is a star.",
+      "explanation": "The Sun is a star, so it gives out its own light. The Moon and the planets are seen because they reflect the Sun’s light."
+    },
+
+    {
+      "id": "mis-mmn-1a", "subject": "maths", "topic": "m-seq", "pool": "mission", "skill": "application", "difficulty": 1, "command": "calculate", "type": "numeric",
+      "prompt": "The number tiles read: 3, 7, 11, ___, 19. What is the missing number?",
+      "answer": 15,
+      "mistakes": { "14": "Check the rule: each tile is 4 more than the one before", "13": "Check the rule: each tile is 4 more than the one before" },
+      "hint": "How much do you add to get from one tile to the next?",
+      "explanation": "The rule is add 4: 3, 7, 11, 15, 19. Check it works for every pair: 15 + 4 = 19."
+    },
+    {
+      "id": "mis-mmn-1b", "subject": "maths", "topic": "m-seq", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Another row of tiles reads: 50, 44, 38, 32, … What is the term-to-term rule?",
+      "options": ["Subtract 6", "Subtract 4", "Add 6", "Divide by 2"], "answer": 0,
+      "mistakes": { "2": "The numbers are getting smaller, so the rule must take away", "1": "Find the difference between 50 and 44 carefully" },
+      "hint": "Find the difference between 50 and 44.",
+      "explanation": "Each term is 6 less than the one before: 50 − 6 = 44, 44 − 6 = 38, 38 − 6 = 32."
+    },
+    {
+      "id": "mis-mmn-2a", "subject": "maths", "topic": "m-place", "pool": "mission", "skill": "application", "difficulty": 2, "command": "write", "type": "text",
+      "prompt": "The first card says: “The code is four hundred thousand and sixty-two.” Write the code in digits.",
+      "answer": ["400 062", "400062", "400,062"],
+      "mistakes": { "40062": "Four hundred thousand has six digits: 400 000", "400620": "Sixty-two is 6 tens and 2 ones, so it goes in the last two places" },
+      "hint": "Four hundred thousand is 400 000. Then add sixty-two.",
+      "explanation": "400 000 + 62 = 400 062. There are zeros in the ten thousands, thousands and hundreds places."
+    },
+    {
+      "id": "mis-mmn-2b", "subject": "maths", "topic": "m-place", "pool": "mission", "skill": "application", "difficulty": 1, "command": "round", "type": "text",
+      "prompt": "The second card says: “Round 38 652 to the nearest thousand.” What number does that give?",
+      "answer": ["39 000", "39000", "39,000"],
+      "mistakes": { "38000": "Look at the hundreds digit: 6 is 5 or more, so round up", "38700": "That is rounding to the nearest hundred, not thousand" },
+      "hint": "Look at the hundreds digit to decide whether to round up or down.",
+      "explanation": "38 652 is between 38 000 and 39 000. The hundreds digit is 6, which is 5 or more, so it rounds up to 39 000."
+    },
+    {
+      "id": "mis-mmn-3a", "subject": "maths", "topic": "m-place", "pool": "mission", "skill": "application", "difficulty": 2, "command": "calculate", "type": "numeric",
+      "prompt": "Inside the cold store it is −4 °C. In the hallway it is 9 °C. What is the difference in temperature?",
+      "answer": 13, "unit": "°C",
+      "mistakes": { "5": "From −4 to 0 is 4 degrees, then from 0 to 9 is 9 more" },
+      "hint": "Count up from −4 to 0, then from 0 to 9.",
+      "explanation": "From −4 to 0 is 4 degrees and from 0 to 9 is 9 degrees, so the difference is 4 + 9 = 13 °C."
+    },
+    {
+      "id": "mis-mmn-3b", "subject": "maths", "topic": "m-place", "pool": "mission", "skill": "application", "difficulty": 2, "command": "calculate", "type": "numeric",
+      "prompt": "At night, the hallway temperature of 3 °C falls by 7 degrees. What is the new temperature?",
+      "answer": -4, "unit": "°C",
+      "mistakes": { "4": "The temperature falls below zero, so the answer is negative", "-10": "Falling 7 from 3 means 3 − 7, not −3 − 7" },
+      "hint": "Count back 3 to reach 0, then count back the rest.",
+      "explanation": "3 − 7 = −4. Count back 3 degrees to reach 0, then 4 more to reach −4 °C."
+    },
+    {
+      "id": "mis-mmn-4a", "subject": "maths", "topic": "m-calc", "pool": "mission", "skill": "reasoning", "difficulty": 3, "command": "identify", "type": "numeric",
+      "prompt": "The riddle says: “I am a two-digit square number. My digits add up to 9. I am odd.” What number am I?",
+      "answer": 81,
+      "mistakes": { "36": "36 is a square number whose digits add to 9, but it is even", "9": "9 is a square number, but it only has one digit" },
+      "hint": "List the two-digit square numbers: 16, 25, 36, 49, 64, 81.",
+      "explanation": "Of the two-digit square numbers, only 36 (3 + 6) and 81 (8 + 1) have digits that add up to 9. 36 is even, so the answer is 81."
+    },
+    {
+      "id": "mis-mmn-4b", "subject": "maths", "topic": "m-reason", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "calculate", "type": "numeric",
+      "prompt": "The balance puzzle shows: 6 × ☐ = 4 × 9. What number goes in the box?",
+      "answer": 6,
+      "mistakes": { "36": "36 is the value of each side, not the missing number", "7": "Check: 6 × 7 = 42, but 4 × 9 = 36" },
+      "hint": "Work out 4 × 9 first.",
+      "explanation": "4 × 9 = 36, so 6 × ☐ = 36. Since 6 × 6 = 36, the missing number is 6."
+    },
+
+    {
+      "id": "mis-mgd-1a", "subject": "english", "topic": "e-grammar", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Which sentence from the witness statements is correct?",
+      "options": ["The guards were at the gate all night.", "The guards was at the gate all night.", "The guard were at the gate all night.", "The guards is at the gate all night."], "answer": 0,
+      "mistakes": { "1": "“Guards” is plural, so it needs “were”, not “was”", "2": "“Guard” is singular, so it needs “was”" },
+      "hint": "Is the subject one person or more than one?",
+      "explanation": "“The guards” is plural, so the verb is “were”. One guard would take “was”."
+    },
+    {
+      "id": "mis-mgd-1b", "subject": "english", "topic": "e-grammar", "pool": "mission", "skill": "application", "difficulty": 2, "command": "write", "type": "mcq",
+      "prompt": "Choose the correct verb: “The box of keys ___ on the desk.”",
+      "options": ["is", "are", "were", "be"], "answer": 0,
+      "mistakes": { "1": "The subject is “the box” — one box — not “keys”", "2": "The subject is “the box”, which is singular" },
+      "hint": "What is on the desk — the box or the keys?",
+      "explanation": "The subject is “the box”, which is singular, so the verb is “is”. The words “of keys” just describe the box."
+    },
+    {
+      "id": "mis-mgd-2a", "subject": "english", "topic": "e-punct", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Which sentence from the torn note uses the apostrophe correctly?",
+      "options": ["The butler’s key was missing.", "The butlers key was missing.", "The butler’s key’s were missing.", "The butlers’s key was missing."], "answer": 0,
+      "mistakes": { "1": "The key belongs to the butler, so it needs an apostrophe", "2": "Plural words like “keys” do not need an apostrophe" },
+      "hint": "The key belongs to one butler.",
+      "explanation": "For one owner, add ’s: the butler’s key. Plurals such as “keys” never need an apostrophe."
+    },
+    {
+      "id": "mis-mgd-2b", "subject": "english", "topic": "e-punct", "pool": "mission", "skill": "application", "difficulty": 2, "command": "identify", "type": "mcq",
+      "prompt": "Which sentence punctuates the detective’s question correctly?",
+      "options": ["“Where is the key?” asked the detective.", "“Where is the key”? asked the detective.", "Where is the key? “asked the detective.”", "“Where is the key? asked the detective.”"], "answer": 0,
+      "mistakes": { "1": "The question mark belongs inside the speech marks", "3": "Only the spoken words go inside the speech marks" },
+      "hint": "Only the words spoken go inside the speech marks — together with their punctuation.",
+      "explanation": "The spoken words are “Where is the key?”, so the question mark goes inside the speech marks. “Asked the detective” is outside them."
+    },
+    {
+      "id": "mis-mgd-3a", "subject": "english", "topic": "e-sentences", "pool": "mission", "skill": "application", "difficulty": 1, "command": "write", "type": "mcq",
+      "prompt": "Choose the best conjunction: “The door was locked, ___ the window was wide open.”",
+      "options": ["but", "so", "because", "or"], "answer": 0,
+      "mistakes": { "2": "“Because” gives a reason, but the open window is not why the door was locked", "1": "“So” shows a result, but the open window is not a result of the locked door" },
+      "hint": "The second part is a surprise compared with the first.",
+      "explanation": "“But” shows contrast: the door was locked, but the window was wide open."
+    },
+    {
+      "id": "mis-mgd-3b", "subject": "english", "topic": "e-grammar", "pool": "mission", "skill": "knowledge", "difficulty": 2, "command": "identify", "type": "mcq",
+      "prompt": "Which sentence contains a relative clause?",
+      "options": ["The gardener, who had muddy boots, said nothing.", "The gardener said nothing.", "The gardener had muddy boots and said nothing.", "Muddy boots! The gardener said nothing."], "answer": 0,
+      "mistakes": { "2": "“And” joins two main clauses; a relative clause starts with who, which or that" },
+      "hint": "Look for a clause that starts with who, which or that.",
+      "explanation": "“who had muddy boots” is a relative clause: it adds extra information about the gardener."
+    },
+    {
+      "id": "mis-mgd-4a", "subject": "english", "topic": "e-punct", "pool": "mission", "skill": "application", "difficulty": 1, "command": "identify", "type": "text",
+      "prompt": "Which word in this sentence needs a capital letter? “The key was found in london on Tuesday.”",
+      "answer": ["london", "London"],
+      "hint": "Names of places are proper nouns.",
+      "explanation": "London is the name of a place — a proper noun — so it needs a capital L."
+    },
+    {
+      "id": "mis-mgd-4b", "subject": "english", "topic": "e-grammar", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "identify", "type": "mcq",
+      "prompt": "Which version of the report keeps the same tense all the way through?",
+      "options": ["The detective searched the room and found the key.", "The detective searched the room and finds the key.", "The detective searches the room and found the key.", "The detective will search the room and found the key."], "answer": 0,
+      "mistakes": { "1": "“Searched” is past tense but “finds” is present", "2": "“Searches” is present tense but “found” is past" },
+      "hint": "Check that both verbs are in the past.",
+      "explanation": "“Searched” and “found” are both past tense, so the sentence is consistent. The others mix past, present or future."
+    },
+
+    {
+      "id": "mis-mse-1a", "subject": "science", "topic": "s-design", "pool": "mission", "skill": "application", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Sam is testing how parachute size affects the time a parcel takes to fall. Which variable should Sam change?",
+      "options": ["The size of the parachute", "The mass of the parcel", "The height it is dropped from", "The time it takes to fall"], "answer": 0,
+      "mistakes": { "3": "The fall time is what Sam measures — the dependent variable", "1": "Changing the mass as well would make the test unfair" },
+      "hint": "It is the one thing Sam is investigating.",
+      "explanation": "The independent variable is the one you change on purpose: the parachute size. The fall time is measured, and everything else is kept the same."
+    },
+    {
+      "id": "mis-mse-1b", "subject": "science", "topic": "s-design", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "explain", "type": "mcq",
+      "prompt": "To make the parachute test fair, what must Sam keep the same?",
+      "options": ["The mass of the parcel and the drop height", "The size of the parachute", "The time each parcel takes to fall", "Nothing — it is fine to change everything"], "answer": 0,
+      "mistakes": { "1": "Parachute size is the variable being changed", "3": "If everything changed, you could not tell what caused a difference" },
+      "hint": "If these changed too, could you tell what caused a difference in fall time?",
+      "explanation": "The mass of the parcel and the drop height are control variables. Keeping them the same means any difference in fall time must be caused by the parachute size."
+    },
+    {
+      "id": "mis-mse-2a", "subject": "science", "topic": "s-forces", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Which force acting on the parachute slows the parcel down?",
+      "options": ["Air resistance", "Gravity", "Magnetism", "Upthrust from water"], "answer": 0,
+      "mistakes": { "1": "Gravity pulls the parcel down; it does not slow it", "3": "Upthrust from water acts on objects in water, not in air" },
+      "hint": "As the parachute falls, it pushes against something.",
+      "explanation": "Air resistance acts upwards against the falling parachute. A bigger parachute pushes against more air, so there is more air resistance."
+    },
+    {
+      "id": "mis-mse-2b", "subject": "science", "topic": "s-forces", "pool": "mission", "skill": "reasoning", "difficulty": 3, "command": "explain", "type": "mcq",
+      "prompt": "Near the ground, the parcel falls at a steady speed. What does this tell you about the forces on it?",
+      "options": ["Gravity and air resistance are balanced.", "Gravity is bigger than air resistance.", "Air resistance is bigger than gravity.", "There are no forces acting on it."], "answer": 0,
+      "mistakes": { "1": "If gravity were bigger, the parcel would keep speeding up", "2": "If air resistance were bigger, the parcel would slow down", "3": "Gravity always acts on the parcel" },
+      "hint": "Balanced forces mean the speed does not change.",
+      "explanation": "When the forces are balanced, the speed stays the same. At a steady speed, the upward air resistance is equal to the downward pull of gravity."
+    },
+    {
+      "id": "mis-mse-3a", "subject": "science", "topic": "s-data", "pool": "mission", "skill": "application", "difficulty": 1, "command": "describe", "type": "mcq",
+      "prompt": "Look at Sam’s results. What pattern do they show?",
+      "stimulus": { "type": "table", "caption": "Time for the parcel to fall", "headers": ["Parachute area (cm²)", "Drop 1 (s)", "Drop 2 (s)", "Drop 3 (s)"], "rows": [["100", "1.2", "1.3", "1.2"], ["400", "2.0", "2.1", "3.9"], ["900", "2.9", "3.0", "2.9"]] },
+      "options": ["The bigger the parachute, the longer the parcel takes to fall.", "The bigger the parachute, the faster the parcel falls.", "The size of the parachute makes no difference.", "Smaller parachutes take longer to fall."], "answer": 0,
+      "mistakes": { "1": "Longer times mean slower falls: compare 1.2 s with 2.9 s" },
+      "hint": "Compare the times for the 100 cm² and 900 cm² parachutes.",
+      "explanation": "As the parachute area increases from 100 cm² to 900 cm², the fall time increases from about 1.2 s to about 2.9 s. Bigger parachutes fall more slowly."
+    },
+    {
+      "id": "mis-mse-3b", "subject": "science", "topic": "s-data", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "identify", "type": "mcq",
+      "prompt": "One of Sam’s results does not fit the pattern. Which one is it?",
+      "stimulus": { "type": "table", "caption": "Time for the parcel to fall", "headers": ["Parachute area (cm²)", "Drop 1 (s)", "Drop 2 (s)", "Drop 3 (s)"], "rows": [["100", "1.2", "1.3", "1.2"], ["400", "2.0", "2.1", "3.9"], ["900", "2.9", "3.0", "2.9"]] },
+      "options": ["400 cm², drop 3 (3.9 s)", "100 cm², drop 2 (1.3 s)", "900 cm², drop 2 (3.0 s)", "400 cm², drop 1 (2.0 s)"], "answer": 0,
+      "mistakes": { "1": "1.3 s is very close to the other 100 cm² results", "2": "3.0 s is very close to the other 900 cm² results" },
+      "hint": "Look for a result that is far from the other two in its row.",
+      "explanation": "3.9 s is far from 2.0 s and 2.1 s, so it is an anomalous result — perhaps a gust of wind caught the parachute. Repeating each drop is what lets you spot results like this."
+    },
+    {
+      "id": "mis-mse-4a", "subject": "science", "topic": "s-matter", "pool": "mission", "skill": "knowledge", "difficulty": 1, "command": "identify", "type": "mcq",
+      "prompt": "Sam leaves some ice cubes in a warm tent and they turn into water. What is this change of state called?",
+      "options": ["Melting", "Freezing", "Condensing", "Evaporating"], "answer": 0,
+      "mistakes": { "1": "Freezing is a liquid turning into a solid — the opposite", "3": "Evaporating is a liquid turning into a gas" },
+      "hint": "A solid is turning into a liquid.",
+      "explanation": "Melting is when a solid turns into a liquid as it is heated. The ice (solid) becomes water (liquid)."
+    },
+    {
+      "id": "mis-mse-4b", "subject": "science", "topic": "s-change", "pool": "mission", "skill": "reasoning", "difficulty": 2, "command": "identify", "type": "mcq",
+      "prompt": "Which of these changes at the camp is irreversible?",
+      "options": ["Burning wood on the campfire", "Melting ice in the tent", "Freezing water overnight", "Dissolving sugar in hot tea"], "answer": 0,
+      "mistakes": { "3": "Dissolving is reversible: evaporating the water leaves the sugar behind", "1": "Melted ice can be frozen again, so melting is reversible" },
+      "hint": "Which change makes new materials, such as ash and smoke?",
+      "explanation": "Burning makes new materials (ash, smoke and gases) that cannot be turned back into wood, so it is irreversible. Melting, freezing and dissolving can all be reversed."
+    }
+  ]
+}
