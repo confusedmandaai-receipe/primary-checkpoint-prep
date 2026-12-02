@@ -54,7 +54,9 @@ function homeCards(ctx, { next, inProgress, rd }) {
         h('span', { class: 'metric small' }, h('span', {}, `${s.icon} ${s.short}`), h('span', {}, `${x.mastered}/${x.total} mastered`)),
         h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((x.steps / x.maxSteps) * 100)}%` })));
     })),
-    h('a', { class: 'small', href: '#/journey' }, 'Open my journey')));
+    h('p', { class: 'small card-links' },
+      h('a', { href: '#/journey' }, 'Open my journey'),
+      state.profile.garden !== false ? h('a', { href: '#/progress?tab=garden' }, '🌱 My garden') : null)));
 
   // 3. Today's challenge — optional, never a streak.
   const doneToday = state.sessions.some((x) => x.kind === 'mini' && x.finishedAt && isoDate(new Date(x.finishedAt)) === today);

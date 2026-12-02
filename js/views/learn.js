@@ -60,7 +60,7 @@ export function renderLesson(root, ctx, topicId, query) {
   const examplesHead = h('h2', { id: 'worked-examples', tabindex: '-1' }, 'Worked examples');
   const readBtn = h('button', { type: 'button', class: 'btn secondary small', onclick: () => {
     mark('learn');
-    readBtn.replaceWith(h('span', { class: 'small muted' }, '✓ Learn step done. Now explore the examples below.'));
+    readBtn.replaceWith(h('span', { class: 'small muted' }, `✓ Learn step done${ctx.state.profile.garden !== false ? ' — your plant grew a leaf' : ''}. Now explore the examples below.`));
     examplesHead.focus();
   } }, '✓ I’ve read this — explore the examples');
   wrap.append(h('div', { class: 'btn-row', style: 'margin:1rem 0' },
@@ -81,7 +81,7 @@ export function renderLesson(root, ctx, topicId, query) {
       if (shown < ex.steps.length) { list.append(h('li', {}, ex.steps[shown])); shown++; }
       if (shown >= ex.steps.length) {
         ans.hidden = false; btn.remove();
-        if (--examplesLeft === 0) { mark('explore'); exploreNote.textContent = '✓ Explore step done — you worked through every example.'; }
+        if (--examplesLeft === 0) { mark('explore'); exploreNote.textContent = `✓ Explore step done — you worked through every example${ctx.state.profile.garden !== false ? ', and your plant grew a leaf' : ''}.`; }
       } else btn.textContent = 'Show next step';
     });
     wrap.append(h('div', { class: 'worked' }, h('p', { style: 'font-weight:700' }, ex.question), list, ans, btn));

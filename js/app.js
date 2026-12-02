@@ -5,7 +5,8 @@ import { isoDate, h } from './core/util.js';
 import { ensureTodayPlan, regenerateToday, completeTask, findTask, sessionFor, activeSubjects } from './engine/planner.js';
 import { buildSession, recordSession, KINDS } from './engine/sessions.js';
 import { awardBadges } from './engine/badges.js';
-import { touchTopic } from './engine/journey.js';
+import { touchTopic, topicJourney } from './engine/journey.js';
+import { plantFor } from './engine/garden.js';
 import { runQuiz } from './components/quiz.js';
 import { toast } from './components/ui.js';
 
@@ -85,6 +86,7 @@ function finishSession(spec, results, meta) {
   let session;
   let fresh = [];
   store.update((s) => {
+    const plantBefore = spec.topic ? plantFor(topicJourney(spec.topic, s)) : null;
     session = recordSession(s, spec, results, { startedAt: meta.startedAt, content });
     if (spec.taskId) completeTask(s, spec.taskId, session.id);
     if (spec.kind === 'lesson' && spec.topic) s.lessonsDone[spec.topic] = Date.now();
@@ -93,6 +95,11 @@ function finishSession(spec, results, meta) {
     fresh = awardBadges(s, content);
     // New badges are shown quietly on the results page (no pop-ups).
     if (fresh.length) session.newBadges = fresh.map((b) => b.id);
+    // Remember how the topic's garden plant changed, for a quiet line on the results page.
+    if (plantBefore) {
+      const plantAfter = plantFor(topicJourney(spec.topic, s));
+      if (plantAfter.stage !== plantBefore.stage || plantAfter.leaves !== plantBefore.leaves) session.garden = { topic: spec.topic, before: plantBefore, after: plantAfter };
+    }
   });
   active.clear();
   ctx.go(`#/result/${session.id}`);

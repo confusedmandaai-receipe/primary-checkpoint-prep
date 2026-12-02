@@ -242,11 +242,56 @@ await check('mocks stay exam-like: no hints, no retries, no badge notes', async 
   await page.context().close();
 });
 
+await check('garden: seed, leaves and bloom; growth notes; can be turned off', async () => {
+  const page = await openWith(blank);
+  await visit(page, 'progress?tab=garden');
+  assert.equal(await page.locator('.plant.empty').count(), 29, 'a new student has 29 empty pots');
+  // Learn + Explore on Fractions → 2 leaves.
+  await visit(page, 'learn/m-frac?step=learn');
+  await page.getByRole('button', { name: /I’ve read this/ }).click();
+  assert.match(await page.locator('.lesson').innerText(), /your plant grew a leaf/);
+  for (const btn of await page.locator('.worked button').all()) while (await btn.isVisible()) await btn.click();
+  await visit(page, 'progress?tab=garden');
+  const frac = page.locator('.plant', { has: page.locator('.plant-name', { hasText: /^Fractions$/ }) });
+  assert.match(await frac.innerText(), /2 of 5 leaves/);
+  // Practise → a third leaf and a note on the results page.
+  await visit(page, 'journey/m-frac');
+  await page.getByRole('button', { name: 'Start guided practice' }).click();
+  for (let i = 0; i < 5; i++) {
+    await answer(page, true);
+    await page.getByRole('button', { name: /Next question|See results/ }).click();
+  }
+  await page.waitForSelector('.score-big');
+  const note = await page.locator('.garden-note').innerText();
+  assert.match(note, /Fractions plant (grew a new leaf \(3 of 5\)|is in bloom)/);
+  await page.reload();
+  await visit(page, 'progress?tab=garden');
+  assert.match(await frac.innerText(), /3 of 5 leaves|In bloom/);
+  assert.match(await frac.locator('a').getAttribute('aria-label'), /^Fractions: /);
+  await visit(page, '');
+  assert.equal(await page.getByRole('link', { name: /My garden/ }).count(), 1);
+  // Turn the garden off: tab, dashboard link and notes disappear; progress is kept.
+  await visit(page, 'settings');
+  await page.getByLabel(/progress garden/i).uncheck();
+  await visit(page, 'progress');
+  assert.equal(await page.getByRole('tab', { name: 'Progress garden' }).count(), 0);
+  await visit(page, '');
+  assert.equal(await page.getByRole('link', { name: /My garden/ }).count(), 0);
+  const s = await saved(page);
+  await visit(page, `result/${s.sessions[0].id}`);
+  assert.equal(await page.locator('.garden-note').count(), 0);
+  await visit(page, 'progress?tab=garden');
+  assert.match(await page.locator('#main').innerText(), /garden is turned off/);
+  assert.equal(s.sessions.length, 1);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
 // 4. Layout at phone, tablet and desktop widths.
 for (const vp of [{ width: 375, height: 812 }, { width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
   await check(`layout at ${vp.width}px has no sideways scrolling`, async () => {
     const page = await openWith(LEGACY.needsPush.state, { viewport: vp });
-    for (const r of ['', 'journey', 'journey/m-frac', 'progress', 'progress?tab=badges', 'learn/m-frac']) {
+    for (const r of ['', 'journey', 'journey/m-frac', 'progress', 'progress?tab=badges', 'progress?tab=garden', 'learn/m-frac']) {
       await visit(page, r);
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `${(r || 'today').replace(/[/?=]/g, '-')}-${vp.width}.png`), fullPage: r === '' });
     }
